@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 /**
@@ -23,8 +24,8 @@ import java.lang.reflect.Method;
  * server. It is the player's own setting: whoever likes tidy chests switches it on again in the chest mod's settings, and
  * it stays on.
  *
- * <p>The chest mod is not a dependency. Its switch is called by reflection; if the mod is missing or has changed, nothing
- * happens (one line in the log).
+ * <p>The chest mod is not a dependency. Its switch is called by reflection; if the mod is missing, nothing happens. If the
+ * mod has changed and the switch cannot be used, nothing happens either, with one line in the log.
  */
 public final class UpgradedIronChests {
     public static final String MOD_ID = "upgraded-iron-chests";
@@ -35,8 +36,14 @@ public final class UpgradedIronChests {
             builder -> builder.persistent(Codec.BOOL).copyOnDeath());
 
     private static final String MAIN_CLASS = "in2bubble.upgradedironchests.In2bubble";
-    private static final String HINT_FALLBACK = "Chests now leave your items where you put them. To have them tidied "
-            + "automatically again, open your inventory, click the gear button below it and switch on \"Keep stored items tidy\".";
+    /**
+     * The chat line for a client that has no Quest Icons language file with this key (the same sentence as in
+     * {@code en_us.json}; a test keeps the two in step). The chest mod shows its buttons below the normal inventory only,
+     * not in the Creative inventory.
+     */
+    static final String HINT_FALLBACK = "Chests now leave your items where you put them. To have them tidied "
+            + "automatically again, open your inventory (not in Creative mode), click the gear button below it and switch on "
+            + "\"Keep stored items tidy\".";
 
     private static Method isTidyOn;
     private static Method setTidy;
@@ -63,7 +70,16 @@ public final class UpgradedIronChests {
             // A player the chest mod has never seen gets its default, which is "on": so "on" here does not tell a new
             // player from one who has played with tidy chests. The hint goes to players with playtime only.
             boolean wasOn = (Boolean) isTidyOn.invoke(null, player);
-            if (wasOn) setTidy.invoke(null, player, false);
+            if (wasOn) {
+                setTidy.invoke(null, player, false);
+                if ((Boolean) isTidyOn.invoke(null, player)) {
+                    // The chest mod did not take the change. No marker and no hint: nothing was switched.
+                    unusable = true;
+                    QuestsIcons.LOGGER.warn("Pack option upgraded_iron_chests_tidy: the chest mod did not accept the change. "
+                            + "'Keep stored items tidy' stays as the mod sets it.");
+                    return;
+                }
+            }
             player.setAttached(TIDY_DEFAULT_APPLIED, true);
             if (wasOn) {
                 QuestsIcons.LOGGER.info("Pack option {}: switched off 'Keep stored items tidy' once for {}", "upgraded_iron_chests_tidy", player.getGameProfile().name());
@@ -72,10 +88,12 @@ public final class UpgradedIronChests {
                             .withStyle(ChatFormatting.GRAY));
                 }
             }
-        } catch (ReflectiveOperationException | LinkageError | ClassCastException | NullPointerException e) {
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            // Nothing may leave this method: an exception in a join listener ends the player's login.
             unusable = true;
-            QuestsIcons.LOGGER.warn("Pack option upgraded_iron_chests_tidy: the chest mod's switch was not found ({}). "
-                    + "'Keep stored items tidy' stays as the mod sets it.", e.toString());
+            Throwable cause = e instanceof InvocationTargetException && e.getCause() != null ? e.getCause() : e;
+            QuestsIcons.LOGGER.warn("Pack option upgraded_iron_chests_tidy: could not use the chest mod's switch. "
+                    + "'Keep stored items tidy' stays as the mod sets it.", cause);
         }
     }
 
