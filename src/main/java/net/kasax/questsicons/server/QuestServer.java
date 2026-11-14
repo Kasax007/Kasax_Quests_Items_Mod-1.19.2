@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.kasax.questsicons.QuestsIcons;
+import net.kasax.questsicons.compat.UpgradedIronChests;
 import net.kasax.questsicons.item.ModItems;
 import net.kasax.questsicons.net.QuestNet;
 import net.kasax.questsicons.progress.QuestSavedData;
@@ -63,12 +64,14 @@ public final class QuestServer {
     }
 
     public static void init() {
+        ServerLifecycleEvents.SERVER_STARTING.register(s -> PackOptions.reload());
         ServerLifecycleEvents.SERVER_STARTED.register(s -> instance = new QuestServer(s));
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> instance = null);
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((s, rm, ok) -> {
             if (instance != null) instance.bookChanged(false);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, s) -> {
+            UpgradedIronChests.onJoin(handler.player);
             if (instance != null) instance.onJoin(handler.player);
         });
         ServerTickEvents.END_SERVER_TICK.register(s -> {

@@ -129,6 +129,7 @@
   "questsicons.edit.save": "Save",
   "questsicons.edit.denied": "You need operator rights to edit the quest book.",
   "questsicons.command.reloaded": "Quest book reloaded (%s chapters).",
+  "questsicons.pack.iron_chests_tidy_off": "Chests now leave your items where you put them. To have them tidied automatically again, open your inventory, click the gear button below it and switch on \"Keep stored items tidy\".",
   "questsicons.import.not_found": "No FTB Quests book (data.snbt or data.json5) found in %s",
   "questsicons.import.busy": "An FTB Quests import is already running.",
   "questsicons.import.reading": "Reading the FTB Quests book in %s (%s)...",

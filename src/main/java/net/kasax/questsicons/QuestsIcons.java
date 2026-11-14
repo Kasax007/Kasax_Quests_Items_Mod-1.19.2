@@ -3,6 +3,7 @@ package net.kasax.questsicons;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.kasax.questsicons.block.ModBlocks;
+import net.kasax.questsicons.compat.UpgradedIronChests;
 import net.kasax.questsicons.item.ModItemGroup;
 import net.kasax.questsicons.item.ModItems;
 import net.kasax.questsicons.net.QuestNet;
@@ -36,6 +37,7 @@ public class QuestsIcons implements ModInitializer {
             }
         });
         QuestNet.register();
+        UpgradedIronChests.init();
         QuestServer.init();
         QuestCommands.init();
     }
