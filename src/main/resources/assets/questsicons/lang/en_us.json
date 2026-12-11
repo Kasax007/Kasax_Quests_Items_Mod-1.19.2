@@ -90,6 +90,7 @@
   "questsicons.task.observe": "Look at %s",
   "questsicons.task.location": "Go to %s %s %s",
   "questsicons.task.any_of": "%s or %s other items",
+  "questsicons.task.any_of.one": "%s or 1 other item",
   "questsicons.task.any_from_mod": "Any item from %s",
   "questsicons.reward.xp": "%s XP",
   "questsicons.reward.xp_levels": "%s levels",

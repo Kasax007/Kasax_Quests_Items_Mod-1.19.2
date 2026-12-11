@@ -137,13 +137,15 @@ public final class Tasks {
             return count > 1 ? Component.literal(count + "× ").append(n) : n.copy();
         }
 
-        /** "Iron Ingot", "Logs (any)", "Any item from create" or "Iron Ingot or 3 others". */
+        /** "Iron Ingot", "Logs (any)", "Any item from create", "Iron Ingot or 1 other item" or "Iron Ingot or 3 other items". */
         static Component itemName(ItemSpec item, HolderLookup.Provider r) {
             if (item.isList()) {
                 List<ItemSpec> alts = item.alternatives();
                 if (alts.isEmpty()) return Component.literal("?");
                 Component first = itemName(alts.getFirst(), r);
-                return alts.size() == 1 ? first : Component.translatable("questsicons.task.any_of", first, alts.size() - 1);
+                if (alts.size() == 1) return first;
+                return alts.size() == 2 ? Component.translatable("questsicons.task.any_of.one", first)
+                        : Component.translatable("questsicons.task.any_of", first, alts.size() - 1);
             }
             if (item.isMod()) return Component.translatable("questsicons.task.any_from_mod", item.idString().substring(1));
             return item.isTag() ? name(item.idString()) : item.stack(r).getHoverName();
