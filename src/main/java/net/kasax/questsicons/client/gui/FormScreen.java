@@ -91,8 +91,8 @@ public class FormScreen extends QiScreen {
         int fw = formW();
         int top = 26;
         int bottom = height - 30;
-        QuestBookScreen.frame(g, fx - 6, top - 4, fw + 12, bottom - top + 8, QuestBookScreen.PANEL, QuestBookScreen.BORDER);
-        g.centeredText(font, title, width / 2, 10, QuestBookScreen.TEXT);
+        QuestBookScreen.frame(g, fx - 6, top - 4, fw + 12, bottom - top + 8, Theme.PANEL, Theme.BORDER);
+        g.centeredText(font, title, width / 2, 10, Theme.TEXT);
         int total = 0;
         for (Field f : fields) total += f.height(this) + 4;
         contentH = total;
@@ -109,7 +109,7 @@ public class FormScreen extends QiScreen {
             if (err != null) g.fill(fx - 3, y - 1, fx - 1, y + h + 1, QuestBookScreen.RED);
             if (y + h >= top && y <= bottom) {
                 if (f.label != null) {
-                    g.text(font, QuestBookScreen.clip(font, f.label, LABEL_W - 6), fx, y + 5, err != null ? QuestBookScreen.RED : QuestBookScreen.AVAILABLE, false);
+                    g.text(font, QuestBookScreen.clip(font, f.label, LABEL_W - 6), fx, y + 5, err != null ? QuestBookScreen.RED : Theme.AVAILABLE, false);
                     if (f.help != null && hovered(fx, y, LABEL_W, 16, mouseX, mouseY)) zone(fx, y, LABEL_W, 16, () -> {
                     }, f.help, null);
                 }
@@ -125,7 +125,7 @@ public class FormScreen extends QiScreen {
             int track = bottom - top;
             int bar = Math.max(12, track * track / contentH);
             int by = top + (track - bar) * scroll / Math.max(1, contentH - track);
-            g.fill(fx + fw + 2, by, fx + fw + 4, by + bar, 0xA0C084FC);
+            g.fill(fx + fw + 2, by, fx + fw + 4, by + bar, Theme.SCROLLBAR);
         }
         int by = height - 24;
         button(g, width / 2 - 104, by, 100, 18, Component.translatable("questsicons.edit.save"), mouseX, mouseY, this::save);
@@ -398,7 +398,7 @@ public class FormScreen extends QiScreen {
         @Override
         void draw(FormScreen f, GuiGraphicsExtractor g, int x, int y, int w, int mx, int my) {
             String range = decimal ? fmt(min) + " – " + fmt(max) : (long) min + " – " + (max >= Integer.MAX_VALUE ? "∞" : Long.toString((long) max));
-            g.text(f.font, range, x + Math.min(110, w) + 6, y + 6, QuestBookScreen.MUTED, false);
+            g.text(f.font, range, x + Math.min(110, w) + 6, y + 6, Theme.MUTED, false);
         }
 
         @Override
@@ -438,7 +438,7 @@ public class FormScreen extends QiScreen {
                         if (n == def) f.tag.remove(key);
                         else f.tag.putBoolean(key, n);
                     });
-            if (help != null) g.text(f.font, QuestBookScreen.clip(f.font, help, w - 68), x + 66, y + 6, QuestBookScreen.MUTED, false);
+            if (help != null) g.text(f.font, QuestBookScreen.clip(f.font, help, w - 68), x + 66, y + 6, Theme.MUTED, false);
         }
     }
 
@@ -528,7 +528,7 @@ public class FormScreen extends QiScreen {
             if (help != null) {
                 int yy = y + lines * 9 + 11;
                 for (var line : f.font.split(help, w)) {
-                    g.text(f.font, line, x, yy, QuestBookScreen.MUTED, false);
+                    g.text(f.font, line, x, yy, Theme.MUTED, false);
                     yy += 10;
                 }
             }
@@ -558,7 +558,7 @@ public class FormScreen extends QiScreen {
         void draw(FormScreen f, GuiGraphicsExtractor g, int x, int y, int w, int mx, int my) {
             int yy = y + 1;
             for (var line : f.font.split(text, f.formW())) {
-                g.text(f.font, line, x - LABEL_W, yy, QuestBookScreen.MUTED, false);
+                g.text(f.font, line, x - LABEL_W, yy, Theme.MUTED, false);
                 yy += 10;
             }
         }
@@ -644,7 +644,7 @@ public class FormScreen extends QiScreen {
 
         @Override
         void draw(FormScreen f, GuiGraphicsExtractor g, int x, int y, int w, int mx, int my) {
-            QuestBookScreen.frame(g, x, y + 1, 20, 20, 0xFF1C1230, 0xFF5B3A86);
+            QuestBookScreen.frame(g, x, y + 1, 20, 20, Theme.CELL, Theme.BUTTON_BORDER);
             HolderLookup.Provider reg = reg();
             ItemSpec s = spec(f);
             if (!s.isEmpty() && reg != null) {
@@ -774,7 +774,7 @@ public class FormScreen extends QiScreen {
             ListTag l = list(f);
             int yy = y;
             if (l.isEmpty()) {
-                g.text(f.font, Component.translatable("questsicons.form.none"), x + 4, yy + 5, QuestBookScreen.MUTED, false);
+                g.text(f.font, Component.translatable("questsicons.form.none"), x + 4, yy + 5, Theme.MUTED, false);
                 yy += 18;
             }
             for (int i = 0; i < l.size(); i++) {
@@ -805,7 +805,7 @@ public class FormScreen extends QiScreen {
                     right -= ew + 1;
                     f.button(g, right, yy + 1, ew, 15, et, mx, my, () -> onEdit.accept(f, idx));
                 }
-                g.text(f.font, QuestBookScreen.clip(f.font, rowText.apply(e), right - tx - 4), tx, yy + 5, QuestBookScreen.TEXT, false);
+                g.text(f.font, QuestBookScreen.clip(f.font, rowText.apply(e), right - tx - 4), tx, yy + 5, Theme.TEXT, false);
                 yy += 18;
             }
             int aw = f.font.width(addText) + 14;
@@ -898,6 +898,11 @@ public class FormScreen extends QiScreen {
         void draw(FormScreen f, GuiGraphicsExtractor g, int x, int y, int w, int mx, int my) {
             int c = f.tag.getIntOr(key, def);
             g.fill(x + 76, y + 3, x + 90, y + 17, 0xFF000000 | c);
+        }
+
+        @Override
+        net.minecraft.client.gui.components.AbstractWidget box() {
+            return edit;
         }
 
         @Override

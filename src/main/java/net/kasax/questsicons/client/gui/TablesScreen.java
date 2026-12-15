@@ -27,7 +27,7 @@ public class TablesScreen extends QiScreen {
 
     @Override
     protected void draw(GuiGraphicsExtractor g, int mx, int my, float a) {
-        g.centeredText(font, title, width / 2, 10, QuestBookScreen.TEXT);
+        g.centeredText(font, title, width / 2, 10, Theme.TEXT);
         QuestBook b = ClientQuests.book;
         int w = Math.min(width - 40, 360);
         int x = (width - w) / 2;
@@ -72,7 +72,7 @@ public class TablesScreen extends QiScreen {
             int ew = font.width(ed) + 10;
             right -= ew;
             button(g, right, y + 1, ew, 16, ed, mx, my, () -> edit(key, t));
-            g.text(font, QuestBookScreen.clip(font, name, right - x - 8), x + 4, y + 5, QuestBookScreen.TEXT, false);
+            g.text(font, QuestBookScreen.clip(font, name, right - x - 8), x + 4, y + 5, Theme.TEXT, false);
             y += 20;
         }
         button(g, x, y + 4, 120, 16, Component.translatable("questsicons.tables.new"), mx, my, () -> {

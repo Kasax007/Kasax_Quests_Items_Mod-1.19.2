@@ -8,6 +8,7 @@ import net.kasax.questsicons.quest.task.Task;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,6 +20,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -35,6 +37,13 @@ public final class QuestBook {
     public boolean giveBookOnFirstJoin = true;
     /** Optional texture drawn behind the quest map (e.g. "questsicons:textures/gui/background.png"). */
     public String background = "";
+    /**
+     * Colours of the quest book for everyone who has not picked their own ({@link ThemePalette}): a preset or "custom"
+     * with {@link #themeColor}. "purple" is the original look and is not written to data.snbt.
+     */
+    public String theme = ThemePalette.PURPLE;
+    /** RGB of a custom theme. */
+    public int themeColor = ThemePalette.BASE_COLOR;
     public final List<ChapterGroup> groups = new ArrayList<>();
     public final List<Chapter> chapters = new ArrayList<>();
     public final Map<String, RewardTable> rewardTables = new LinkedHashMap<>();
@@ -159,6 +168,8 @@ public final class QuestBook {
         tag.putBoolean("default_reward_team", defaultTeamReward);
         tag.putBoolean("give_book_on_first_join", giveBookOnFirstJoin);
         if (!background.isEmpty()) tag.putString("background", background);
+        if (!theme.equals(ThemePalette.PURPLE)) tag.putString("theme", theme);
+        if (theme.equals(ThemePalette.CUSTOM)) tag.putInt("theme_color", themeColor);
         return tag;
     }
 
@@ -169,6 +180,14 @@ public final class QuestBook {
         defaultTeamReward = tag.getBooleanOr("default_reward_team", false);
         giveBookOnFirstJoin = tag.getBooleanOr("give_book_on_first_join", true);
         background = tag.getStringOr("background", "");
+        theme = tag.getStringOr("theme", ThemePalette.PURPLE).trim().toLowerCase(Locale.ROOT);
+        if (!ThemePalette.isKnown(theme)) {
+            QuestsIcons.LOGGER.warn("Quest book: unknown theme '{}', using purple (known: {}, custom)", theme, String.join(", ", ThemePalette.PRESETS));
+            theme = ThemePalette.PURPLE;
+        }
+        // A number (what the editor writes) or "#RRGGBB" (easier to write by hand).
+        Integer hex = tag.get("theme_color") instanceof StringTag str ? ThemePalette.parseColor(str.value()) : null;
+        themeColor = (hex != null ? hex : tag.getIntOr("theme_color", ThemePalette.BASE_COLOR)) & 0xFFFFFF;
     }
 
     // ---------------------------------------------------------------- folder IO

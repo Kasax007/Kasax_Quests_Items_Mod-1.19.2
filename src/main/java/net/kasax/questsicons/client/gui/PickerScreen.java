@@ -192,7 +192,7 @@ public class PickerScreen extends QiScreen {
 
     @Override
     protected void draw(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        g.centeredText(font, title, width / 2, 8, QuestBookScreen.TEXT);
+        g.centeredText(font, title, width / 2, 8, Theme.TEXT);
         int top = 44;
         int bottom = height - 28;
         int left = 10;
@@ -207,9 +207,9 @@ public class PickerScreen extends QiScreen {
                 Tab t = tabs.get(i);
                 boolean sel = i == tab;
                 boolean hov = hovered(6, ty, TAB_W, 12, mouseX, mouseY);
-                if (sel) g.fill(6, ty, 6 + TAB_W, ty + 12, 0x807E0CC9);
+                if (sel) g.fill(6, ty, 6 + TAB_W, ty + 12, Theme.TINT_STRONG);
                 else if (hov) g.fill(6, ty, 6 + TAB_W, ty + 12, 0x30FFFFFF);
-                g.text(font, QuestBookScreen.clip(font, t.name(), TAB_W - 6), 9, ty + 2, sel ? 0xFFFFFFFF : QuestBookScreen.AVAILABLE, false);
+                g.text(font, QuestBookScreen.clip(font, t.name(), TAB_W - 6), 9, ty + 2, sel ? 0xFFFFFFFF : Theme.AVAILABLE, false);
                 final int idx = i;
                 zone(6, ty, TAB_W, 12, () -> {
                     tab = idx;
@@ -236,7 +236,7 @@ public class PickerScreen extends QiScreen {
             for (Entry e : list) {
                 if (y + rowH >= top && y < bottom) {
                     boolean hov = hovered(left, y, areaW, rowH, mouseX, mouseY);
-                    if (hov) g.fill(left, y, left + areaW, y + rowH, 0x407E0CC9);
+                    if (hov) g.fill(left, y, left + areaW, y + rowH, Theme.TINT_SOFT);
                     int tx = left + 4;
                     if (!e.stack().isEmpty()) {
                         g.pose().pushMatrix();
@@ -246,10 +246,10 @@ public class PickerScreen extends QiScreen {
                         g.pose().popMatrix();
                         tx += 14;
                     }
-                    g.text(font, QuestBookScreen.clip(font, e.label(), areaW - (tx - left) - 4), tx, y + 3, hov ? 0xFFFFFFFF : QuestBookScreen.TEXT, false);
+                    g.text(font, QuestBookScreen.clip(font, e.label(), areaW - (tx - left) - 4), tx, y + 3, hov ? 0xFFFFFFFF : Theme.TEXT, false);
                     if (!e.label().getString().equals(e.value())) {
                         int w = font.width(e.value());
-                        if (font.width(e.label()) + w + 30 < areaW) g.text(font, e.value(), left + areaW - w - 4, y + 3, QuestBookScreen.MUTED, false);
+                        if (font.width(e.label()) + w + 30 < areaW) g.text(font, e.value(), left + areaW - w - 4, y + 3, Theme.MUTED, false);
                     }
                     zone(left, y, areaW, rowH, () -> pick(e), null, e.value());
                 }
@@ -267,7 +267,7 @@ public class PickerScreen extends QiScreen {
                 if (y + cell < top || y > bottom) continue;
                 Entry e = list.get(i);
                 boolean hov = hovered(x, y, cell - 2, cell - 2, mouseX, mouseY);
-                QuestBookScreen.frame(g, x, y, cell - 2, cell - 2, hov ? 0xFF3A2358 : 0xFF1C1230, hov ? QuestBookScreen.GOLD : 0xFF3A2858);
+                QuestBookScreen.frame(g, x, y, cell - 2, cell - 2, hov ? Theme.BUTTON_HOVER : Theme.CELL, hov ? QuestBookScreen.GOLD : Theme.CELL_BORDER);
                 if (e.image() != null) {
                     IconLibrary.MapImage m = e.image();
                     int max = cell - 8;
@@ -285,7 +285,7 @@ public class PickerScreen extends QiScreen {
         clipTop = Integer.MIN_VALUE;
         clipBottom = Integer.MAX_VALUE;
         g.disableScissor();
-        if (list.isEmpty()) g.centeredText(font, Component.translatable("questsicons.picker.nothing"), left + areaW / 2, top + 20, QuestBookScreen.MUTED);
+        if (list.isEmpty()) g.centeredText(font, Component.translatable("questsicons.picker.nothing"), left + areaW / 2, top + 20, Theme.MUTED);
         // Footer.
         int fy = height - 22;
         int x = width / 2 - 50;
@@ -297,7 +297,7 @@ public class PickerScreen extends QiScreen {
                     BuiltInRegistries.ITEM.getKey(hand.getItem()).toString(), hand.getHoverName(), "")));
         }
         button(g, x, fy, 100, 16, Component.translatable("gui.cancel"), mouseX, mouseY, this::back);
-        g.text(font, Component.translatable("questsicons.picker.count", list.size()), width - 10 - font.width(Component.translatable("questsicons.picker.count", list.size())), fy + 4, QuestBookScreen.MUTED, false);
+        g.text(font, Component.translatable("questsicons.picker.count", list.size()), width - 10 - font.width(Component.translatable("questsicons.picker.count", list.size())), fy + 4, Theme.MUTED, false);
     }
 
     @Override

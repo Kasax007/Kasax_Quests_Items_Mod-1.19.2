@@ -63,6 +63,7 @@ public final class ClientQuests {
 
     public static void init() {
         loadPins();
+        ClientSettings.load();
         EditorData.init();
         ClientPlayNetworking.registerGlobalReceiver(QuestNet.BookSync.TYPE, (payload, ctx) -> {
             try {

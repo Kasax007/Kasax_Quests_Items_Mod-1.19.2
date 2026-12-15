@@ -18,6 +18,9 @@ import net.kasax.questsicons.block.DreamStarPedestalBlock;
 import net.kasax.questsicons.block.DreamStarPedestalBlockEntity;
 import net.kasax.questsicons.block.ModBlocks;
 import net.kasax.questsicons.client.ClientQuests;
+import net.kasax.questsicons.client.ClientSettings;
+import net.kasax.questsicons.client.gui.Theme;
+import net.kasax.questsicons.quest.ThemePalette;
 import net.kasax.questsicons.client.gui.FormScreen;
 import net.kasax.questsicons.client.gui.PickerScreen;
 import net.kasax.questsicons.client.gui.QiScreen;
@@ -91,6 +94,7 @@ public class Selftest implements FabricClientGameTest {
             ctx.waitTicks(5);
             ctx.takeScreenshot("qi_inventory_button");
             questBook(sp.getServer());
+            theme(sp.getServer());
             editor(sp.getServer());
             dreamStar(sp.getServer());
             ftbImport(sp.getServer());
@@ -194,6 +198,118 @@ public class Selftest implements FabricClientGameTest {
         ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
         ctx.waitTicks(3);
         check("Escape with nothing open closes the book", !bookOpen());
+    }
+
+    // ------------------------------------------------------------------------------- theme
+
+    /**
+     * The quest book's colours (asked for on CurseForge: "change the purple overall theme"). Each player picks a preset or
+     * a colour of their own with the Theme button (saved in config/questsicons/client.json); the book settings set the
+     * theme of everyone who keeps "Book default". Screenshots of each look with a quest panel open.
+     */
+    private void theme(TestServerContext server) {
+        long welcome = QuestObject.hashId("quest/welcome");
+        ctx.runOnClient(mc -> {
+            ClientSettings.setTheme(ClientSettings.BOOK, ThemePalette.BASE_COLOR);
+            mc.gui.toastManager().clear();   // the toasts of the quests above would cover the menu in the screenshots
+        });
+        ctx.setScreen(QuestBookScreen::new);
+        ctx.waitTicks(10);
+        check("theme: the book starts purple", border() == 0xFF7E0CC9);
+        String themeButton = tr("questsicons.gui.theme");
+        check("theme: click Theme", clickLabel(themeButton));
+        check("theme: the menu ticks Book default (Purple)", zone(bookDefault("purple") + "  ✔") != null);
+        ctx.takeScreenshot("qi_theme_menu");
+        for (String id : List.of("blue", "green", "red", "orange", "gray")) {
+            if (zone(themeEntry(id)) == null) clickLabel(themeButton);
+            check("theme: pick " + id, clickLabel(themeEntry(id)));
+            ctx.waitTicks(3);
+            check("theme: " + id + " is drawn and saved", border() == ThemePalette.of(id, 0)[ThemePalette.BORDER]
+                    && ctx.computeOnClient(mc -> ClientSettings.theme).equals(id));
+            clickQuest(welcome);
+            ctx.takeScreenshot("qi_theme_" + id);
+            ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            ctx.waitTicks(3);
+        }
+
+        // A colour of your own: "Custom..." opens a small form.
+        check("theme: click Theme", clickLabel(themeButton));
+        check("theme: click Custom...", clickLabel(themeEntry("custom_pick")));
+        check("theme: the colour form opens", onScreen(FormScreen.class));
+        check("theme: type a colour", type(tr("questsicons.form.theme_color"), "00897B"));
+        ctx.takeScreenshot("qi_theme_custom_form");
+        check("theme: save the colour", press(tr("questsicons.edit.save")));
+        ctx.waitTicks(5);
+        check("theme: back in the book", bookOpen());
+        check("theme: the custom colour is drawn", ctx.computeOnClient(mc -> ClientSettings.theme.equals(ThemePalette.CUSTOM)
+                && ClientSettings.themeColor == 0x00897B) && border() == ThemePalette.of(ThemePalette.CUSTOM, 0x00897B)[ThemePalette.BORDER]);
+        String saved = "";
+        try {
+            saved = Files.readString(ClientSettings.file());
+        } catch (IOException e) {
+            System.out.println("[selftest] " + e);
+        }
+        check("theme: client.json has the colour (" + saved.replace('\n', ' ') + ")", saved.contains("\"custom\"") && saved.contains("\"#00897B\""));
+        clickQuest(welcome);
+        ctx.takeScreenshot("qi_theme_custom");
+        ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        ctx.waitTicks(3);
+
+        // Back to "Book default"; the pack's book settings then make the book green for everyone who keeps it.
+        check("theme: click Theme", clickLabel(themeButton));
+        check("theme: pick Book default", clickLabel(bookDefault("purple")));
+        ctx.waitTicks(3);
+        check("theme: purple again", border() == 0xFF7E0CC9);
+        ctx.runOnClient(mc -> screen(mc).setEditMode(true));
+        ctx.waitTicks(5);
+        check("theme: open the book settings", press(tr("questsicons.edit.book_settings")));
+        for (String from : List.of("purple", "blue", "cyan")) {
+            check("theme: book theme from " + from + " to the next", press("◀ " + themeEntry(from) + " ▶"));
+        }
+        check("theme: the form shows Green", findZone("◀ " + themeEntry("green") + " ▶") != null);
+        ctx.takeScreenshot("qi_theme_book_settings");
+        check("theme: save the book settings", press(tr("questsicons.edit.save")));
+        ctx.waitTicks(20);
+        check("theme: the server's book is green", server.computeOnServer(s -> QuestServer.get().book.theme).equals("green"));
+        check("theme: the client draws the book's green", ctx.computeOnClient(mc -> ClientQuests.book.theme).equals("green")
+                && border() == ThemePalette.of("green", 0)[ThemePalette.BORDER]);
+        ctx.runOnClient(mc -> screen(mc).setEditMode(false));
+        ctx.waitTicks(3);
+        clickQuest(welcome);
+        ctx.takeScreenshot("qi_theme_book_green");
+        ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        ctx.waitTicks(3);
+        // A player's own choice wins over the book's.
+        check("theme: click Theme", clickLabel(themeButton));
+        check("theme: the menu names the book's theme", zone(bookDefault("green") + "  ✔") != null);
+        check("theme: pick pink", clickLabel(themeEntry("pink")));
+        ctx.waitTicks(3);
+        check("theme: the player's pink wins over the book's green", border() == ThemePalette.of("pink", 0)[ThemePalette.BORDER]);
+
+        // Leave the starter book and the player's file as they were.
+        server.runOnServer(s -> {
+            QuestServer qs = QuestServer.get();
+            qs.book.theme = ThemePalette.PURPLE;
+            qs.bookChanged(true);
+        });
+        ctx.runOnClient(mc -> ClientSettings.setTheme(ClientSettings.BOOK, ThemePalette.BASE_COLOR));
+        ctx.waitTicks(10);
+        check("theme: purple at the end", border() == 0xFF7E0CC9 && ctx.computeOnClient(mc -> ClientQuests.book.theme).equals(ThemePalette.PURPLE));
+        ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        ctx.waitTicks(3);
+    }
+
+    private int border() {
+        return ctx.computeOnClient(mc -> Theme.BORDER);
+    }
+
+    /** A theme menu entry or book-form value as the zone sees it: "■ Blue" ("custom_pick": "■ Custom..."). */
+    private static String themeEntry(String id) {
+        return "■ " + tr("questsicons.theme." + id);
+    }
+
+    private static String bookDefault(String bookTheme) {
+        return "■ " + Component.translatable("questsicons.theme.book", Component.translatable("questsicons.theme." + bookTheme)).getString();
     }
 
     // ------------------------------------------------------------------------------- in-game editor

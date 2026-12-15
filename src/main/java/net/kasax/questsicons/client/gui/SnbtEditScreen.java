@@ -52,13 +52,13 @@ public class SnbtEditScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        g.fillGradient(0, 0, width, height, QuestBookScreen.BG_TOP, QuestBookScreen.BG_BOTTOM);
+        g.fillGradient(0, 0, width, height, Theme.BG_TOP, Theme.BG_BOTTOM);
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
         super.extractRenderState(g, mouseX, mouseY, a);
-        g.centeredText(font, title, width / 2, 12, QuestBookScreen.TEXT);
+        g.centeredText(font, title, width / 2, 12, Theme.TEXT);
         if (!error.isEmpty()) g.centeredText(font, Component.literal(error), width / 2, height - 46, QuestBookScreen.RED);
     }
 

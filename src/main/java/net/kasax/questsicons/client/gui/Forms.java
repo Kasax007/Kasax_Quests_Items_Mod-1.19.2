@@ -24,6 +24,7 @@ import net.kasax.questsicons.quest.reward.Reward;
 import net.kasax.questsicons.quest.reward.Rewards;
 import net.kasax.questsicons.quest.task.Task;
 import net.kasax.questsicons.quest.task.Tasks;
+import net.kasax.questsicons.quest.ThemePalette;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.HolderLookup;
@@ -483,6 +484,12 @@ public final class Forms {
         f.add(new Bool("give_book_on_first_join", l("give_book"), true));
         f.add(new Text("background", l("background"), true).validator(Forms::checkTexture)
                 .picker((form, set) -> PickerScreen.images(form, set)).help(l("help.background")));
+        List<String> themes = new ArrayList<>(ThemePalette.PRESETS);
+        themes.add(ThemePalette.CUSTOM);
+        f.add(new Choice("theme", l("theme"), themes, themes.stream()
+                        .map(id -> id.equals(ThemePalette.CUSTOM) ? Theme.name(id) : Theme.swatch(id, 0, Theme.name(id))).toList())
+                .help(l("help.theme")));
+        f.add(new Color("theme_color", l("theme_color"), ThemePalette.BASE_COLOR).help(l("help.theme_color")));
         return f;
     }
 

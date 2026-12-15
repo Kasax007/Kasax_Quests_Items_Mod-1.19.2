@@ -51,7 +51,8 @@ public abstract class QiScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        g.fillGradient(0, 0, width, height, QuestBookScreen.BG_TOP, QuestBookScreen.BG_BOTTOM);
+        Theme.update();
+        g.fillGradient(0, 0, width, height, Theme.BG_TOP, Theme.BG_BOTTOM);
     }
 
     @Override
@@ -89,8 +90,8 @@ public abstract class QiScreen extends Screen {
 
     protected int button(GuiGraphicsExtractor g, int x, int y, int w, int h, Component label, int mx, int my, Runnable action, boolean enabled) {
         boolean hov = enabled && hovered(x, y, w, h, mx, my);
-        QuestBookScreen.frame(g, x, y, w, h, hov ? 0xFF3A2358 : 0xFF261839, !enabled ? 0xFF3A2C4C : hov ? QuestBookScreen.ACCENT : 0xFF5B3A86);
-        g.centeredText(font, label, x + w / 2, y + (h - 8) / 2, !enabled ? QuestBookScreen.MUTED : hov ? 0xFFFFFFFF : QuestBookScreen.TEXT);
+        QuestBookScreen.frame(g, x, y, w, h, hov ? Theme.BUTTON_HOVER : Theme.BUTTON, !enabled ? Theme.BUTTON_DISABLED_BORDER : hov ? Theme.ACCENT : Theme.BUTTON_BORDER);
+        g.centeredText(font, label, x + w / 2, y + (h - 8) / 2, !enabled ? Theme.MUTED : hov ? 0xFFFFFFFF : Theme.TEXT);
         if (enabled) zone(x, y, w, h, () -> {
             click();
             action.run();

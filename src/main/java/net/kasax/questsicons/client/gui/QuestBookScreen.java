@@ -3,6 +3,8 @@ package net.kasax.questsicons.client.gui;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.kasax.questsicons.quest.ThemePalette;
+import net.kasax.questsicons.client.ClientSettings;
 import net.kasax.questsicons.client.ClientQuests;
 import net.kasax.questsicons.client.EditorData;
 import net.kasax.questsicons.icons.IconLibrary;
@@ -47,6 +49,28 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static net.kasax.questsicons.client.gui.Theme.ACCENT;
+import static net.kasax.questsicons.client.gui.Theme.AVAILABLE;
+import static net.kasax.questsicons.client.gui.Theme.BG_BOTTOM;
+import static net.kasax.questsicons.client.gui.Theme.BG_TOP;
+import static net.kasax.questsicons.client.gui.Theme.BORDER;
+import static net.kasax.questsicons.client.gui.Theme.BUTTON;
+import static net.kasax.questsicons.client.gui.Theme.BUTTON_BORDER;
+import static net.kasax.questsicons.client.gui.Theme.BUTTON_HOVER;
+import static net.kasax.questsicons.client.gui.Theme.CHAPTER_TEXT;
+import static net.kasax.questsicons.client.gui.Theme.DEPENDENCY;
+import static net.kasax.questsicons.client.gui.Theme.DIM;
+import static net.kasax.questsicons.client.gui.Theme.LINE_TEXT;
+import static net.kasax.questsicons.client.gui.Theme.LOCKED;
+import static net.kasax.questsicons.client.gui.Theme.MUTED;
+import static net.kasax.questsicons.client.gui.Theme.PANEL;
+import static net.kasax.questsicons.client.gui.Theme.PANEL_LIGHT;
+import static net.kasax.questsicons.client.gui.Theme.POPUP;
+import static net.kasax.questsicons.client.gui.Theme.SCROLLBAR;
+import static net.kasax.questsicons.client.gui.Theme.TEXT;
+import static net.kasax.questsicons.client.gui.Theme.TINT;
+import static net.kasax.questsicons.client.gui.Theme.TINT_SOFT;
+
 /**
  * The quest book: chapters on the left, the chapter's quest map on the right (drag to pan, wheel to
  * zoom), a details panel for the clicked quest. Operators can switch to edit mode: drag quests,
@@ -54,20 +78,10 @@ import java.util.Map;
  * edit as SNBT, delete).
  */
 public class QuestBookScreen extends Screen {
-    // Dreamcraft-flavoured theme.
-    static final int BG_TOP = 0xF0120A1E;
-    static final int BG_BOTTOM = 0xF00A0612;
-    static final int PANEL = 0xF0160E24;
-    static final int PANEL_LIGHT = 0xF0221636;
-    static final int BORDER = 0xFF7E0CC9;
-    static final int ACCENT = 0xFFC084FC;
-    static final int TEXT = 0xFFF3E8FF;
-    static final int MUTED = 0xFF9C8DB0;
+    // Colours that mean something (done, rewards, errors) keep their colour in every theme; the rest comes from Theme.
     static final int GOLD = 0xFFFFC94D;
     static final int GREEN = 0xFF5BE38A;
     static final int RED = 0xFFFF6B6B;
-    static final int LOCKED = 0xFF5A5468;
-    static final int AVAILABLE = 0xFFE7D4FF;
 
     /** Width of the chapter list; grows with the screen so chapter titles fit. */
     private static int SIDEBAR = 150;
@@ -339,6 +353,7 @@ public class QuestBookScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+        Theme.update();
         g.fillGradient(0, 0, width, height, BG_TOP, BG_BOTTOM);
     }
 
@@ -417,7 +432,7 @@ public class QuestBookScreen extends Screen {
                 Quest d = book().quest(depId);
                 if (d == null || d.chapter != chapter) continue;
                 if (!editMode && (!p.isVisible(d) || d.hideDependentLines)) continue;
-                int color = p.isQuestCompleted(q.id) ? GREEN : p.isQuestCompleted(d.id) ? ACCENT : 0xFF4A4458;
+                int color = p.isQuestCompleted(q.id) ? GREEN : p.isQuestCompleted(d.id) ? ACCENT : DEPENDENCY;
                 if (q == selected || d == selected) color = GOLD;
                 float x1 = d == dragging ? sx(dragQx) : sx(d.x + groupDx(d));
                 float y1 = d == dragging ? sy(dragQy) : sy(d.y + groupDy(d));
@@ -463,7 +478,7 @@ public class QuestBookScreen extends Screen {
             } else if (done) {
                 badge(g, x + s - 4, y - 2, "✔", GREEN, 1f);
             } else if (!canStart) {
-                badge(g, x + s - 4, y - 2, "✖", 0xFF8A8494, 0.9f);
+                badge(g, x + s - 4, y - 2, "✖", DIM, 0.9f);
             } else if (p.questProgress(q) > 0) {
                 int barW = s;
                 g.fill(x, y + s + 1, x + barW, y + s + 3, 0xA0000000);
@@ -628,7 +643,7 @@ public class QuestBookScreen extends Screen {
                 g.fill(2, ly, SIDEBAR - 3, ly + 2, GOLD);
             }
             if (sel) {
-                g.fill(2, y, SIDEBAR - 3, y + 20, 0x607E0CC9);
+                g.fill(2, y, SIDEBAR - 3, y + 20, TINT);
                 g.fill(2, y, 4, y + 20, ACCENT);
             } else if (hov) {
                 g.fill(2, y, SIDEBAR - 3, y + 20, 0x30FFFFFF);
@@ -637,7 +652,7 @@ public class QuestBookScreen extends Screen {
             int pct = progress().chapterPercent(c);
             String pctText = pct >= 100 ? "✔" : pct + "%";
             int pctW = font.width(pctText);
-            g.text(font, clip(font, c.displayTitle(), SIDEBAR - 34 - pctW - 6), 27, y + 6, sel ? TEXT : 0xFFD6C8EA, false);
+            g.text(font, clip(font, c.displayTitle(), SIDEBAR - 34 - pctW - 6), 27, y + 6, sel ? TEXT : CHAPTER_TEXT, false);
             g.text(font, pctText, SIDEBAR - 8 - pctW, y + 6, pct >= 100 ? GREEN : MUTED, false);
             boolean unclaimed = false;
             for (Quest q : c.quests) if (progress().hasUnclaimedRewards(q)) unclaimed = true;
@@ -689,6 +704,12 @@ public class QuestBookScreen extends Screen {
         // Close
         x -= 20;
         button(g, x, 4, 18, 16, Component.literal("✕"), mouseX, mouseY, this::onClose);
+        // Theme (the player's own colours)
+        Component themeLabel = Component.translatable("questsicons.gui.theme");
+        int tw = font.width(themeLabel) + 12;
+        x -= tw + 4;
+        final int themeX = x;
+        button(g, x, 4, tw, 16, themeLabel, mouseX, mouseY, () -> openThemeMenu(themeX, TOP));
         if (ClientQuests.canEdit) {
             Component label = Component.translatable(editMode ? "questsicons.edit.on" : "questsicons.edit.off");
             int w = font.width(label) + 12;
@@ -732,6 +753,44 @@ public class QuestBookScreen extends Screen {
         if (ix > 24 + font.width(QuestObject.text(book().title)) + 10) g.text(font, info, ix, 8, MUTED, false);
     }
 
+    /**
+     * The theme menu: "Book default" (what the quest book sets), the presets and "Custom..." (a colour of your own).
+     * The choice is saved in config/questsicons/client.json and applies at once.
+     */
+    private void openThemeMenu(int x, int y) {
+        click();
+        List<MenuEntry> e = new ArrayList<>();
+        String chosen = ClientSettings.theme;
+        String book = Theme.bookTheme();
+        QuestBook b = book();
+        int bookColor = b != null ? b.themeColor : ThemePalette.BASE_COLOR;
+        e.add(new MenuEntry(themeEntry(book, bookColor, Component.translatable("questsicons.theme.book", Theme.name(book)), chosen.equals(ClientSettings.BOOK)),
+                () -> ClientSettings.setTheme(ClientSettings.BOOK, ClientSettings.themeColor)));
+        for (String preset : ThemePalette.PRESETS) {
+            e.add(new MenuEntry(themeEntry(preset, 0, Theme.name(preset), chosen.equals(preset)),
+                    () -> ClientSettings.setTheme(preset, ClientSettings.themeColor)));
+        }
+        e.add(new MenuEntry(themeEntry(ThemePalette.CUSTOM, ClientSettings.themeColor, Component.translatable("questsicons.theme.custom_pick"),
+                chosen.equals(ThemePalette.CUSTOM)), this::customThemeForm));
+        menu = new ContextMenu(x, y, e);
+    }
+
+    private static Component themeEntry(String theme, int color, Component name, boolean chosen) {
+        Component label = Theme.swatch(theme, color, name);
+        return chosen ? Component.empty().append(label).append(Component.literal("  ✔").withStyle(net.minecraft.ChatFormatting.GREEN)) : label;
+    }
+
+    /** A small form with one colour field; Save switches to the custom theme in that colour. */
+    private void customThemeForm() {
+        CompoundTag t = new CompoundTag();
+        t.putInt("theme_color", ClientSettings.themeColor);
+        FormScreen f = new FormScreen(this, Component.translatable("questsicons.theme.custom_title"), t,
+                saved -> ClientSettings.setTheme(ThemePalette.CUSTOM, saved.getIntOr("theme_color", ClientSettings.themeColor)));
+        f.add(new FormScreen.Color("theme_color", Component.translatable("questsicons.form.theme_color"), ClientSettings.themeColor)
+                .help(Component.translatable("questsicons.theme.custom_help")));
+        minecraft.gui.setScreen(f);
+    }
+
     private int toolButton(GuiGraphicsExtractor g, int right, Component label, int mouseX, int mouseY, Runnable action) {
         int w = font.width(label) + 10;
         int x = right - w - 4;
@@ -741,7 +800,7 @@ public class QuestBookScreen extends Screen {
 
     private void button(GuiGraphicsExtractor g, int x, int y, int w, int h, Component label, int mouseX, int mouseY, Runnable action) {
         boolean hov = mouseX >= x && mouseY >= y && mouseX < x + w && mouseY < y + h && mouseY >= clipTop && mouseY < clipBottom;
-        frame(g, x, y, w, h, hov ? 0xFF3A2358 : 0xFF261839, hov ? ACCENT : 0xFF5B3A86);
+        frame(g, x, y, w, h, hov ? BUTTON_HOVER : BUTTON, hov ? ACCENT : BUTTON_BORDER);
         g.centeredText(font, label, x + w / 2, y + (h - 8) / 2, hov ? 0xFFFFFFFF : TEXT);
         zone(x, y, w, h, action, null, label.getString());
     }
@@ -811,7 +870,7 @@ public class QuestBookScreen extends Screen {
                 continue;
             }
             for (FormattedCharSequence seq : font.split(QuestObject.text(line), textW)) {
-                g.text(font, seq, px + 10, y, 0xFFE6DCF5, false);
+                g.text(font, seq, px + 10, y, LINE_TEXT, false);
                 y += 10;
             }
         }
@@ -839,7 +898,7 @@ public class QuestBookScreen extends Screen {
         // Tasks.
         if (!q.tasks.isEmpty()) {
             g.text(font, Component.translatable("questsicons.gui.tasks"), px + 10, y, ACCENT, false);
-            g.fill(px + 10, y + 10, px + pw - 10, y + 11, 0x407E0CC9);
+            g.fill(px + 10, y + 10, px + pw - 10, y + 11, TINT_SOFT);
             y += 14;
             for (Task t : q.tasks) {
                 long prog = p.taskProgress(t.id);
@@ -937,12 +996,12 @@ public class QuestBookScreen extends Screen {
             int trackH = bodyBottom - bodyTop;
             int barH = Math.max(12, trackH * trackH / panelContentHeight);
             int barY = bodyTop + (trackH - barH) * panelScroll / maxScroll;
-            g.fill(px + pw - 4, barY, px + pw - 2, barY + barH, 0xA0C084FC);
+            g.fill(px + pw - 4, barY, px + pw - 2, barY + barH, SCROLLBAR);
         }
 
         // Footer.
         int fy = py + ph - 22;
-        g.fill(px + 1, fy - 3, px + pw - 1, fy - 2, 0x407E0CC9);
+        g.fill(px + 1, fy - 3, px + pw - 1, fy - 2, TINT_SOFT);
         int fx = px + 8;
         Component pin = Component.translatable(ClientQuests.pinned.contains(q.id) ? "questsicons.gui.unpin" : "questsicons.gui.pin");
         int pinW = font.width(pin) + 12;
@@ -1014,7 +1073,7 @@ public class QuestBookScreen extends Screen {
             int ix = x + (w - gridW) / 2 + (i % cols) * 26;
             int iy = y + 20 + (i / cols) * 26;
             boolean hov = mouseX >= ix && mouseY >= iy && mouseX < ix + 24 && mouseY < iy + 24;
-            frame(g, ix, iy, 24, 24, hov ? 0xFF3A2358 : 0xFF261839, hov ? GOLD : 0xFF5B3A86);
+            frame(g, ix, iy, 24, 24, hov ? BUTTON_HOVER : BUTTON, hov ? GOLD : BUTTON_BORDER);
             g.fakeItem(items.get(i), ix + 4, iy + 4);
             g.itemDecorations(font, items.get(i), ix + 4, iy + 4);
             final int idx = i;
@@ -1039,11 +1098,11 @@ public class QuestBookScreen extends Screen {
         int h = m.entries.size() * 14 + 4;
         int x = Math.min(m.x, width - w - 2);
         int y = Math.min(m.y, height - h - 2);
-        frame(g, x, y, w, h, 0xF8140C22, ACCENT);
+        frame(g, x, y, w, h, POPUP, ACCENT);
         int ey = y + 2;
         for (MenuEntry e : m.entries) {
             boolean hov = mouseX >= x && mouseX < x + w && mouseY >= ey && mouseY < ey + 14;
-            if (hov) g.fill(x + 1, ey, x + w - 1, ey + 14, 0x607E0CC9);
+            if (hov) g.fill(x + 1, ey, x + w - 1, ey + 14, TINT);
             g.text(font, e.label(), x + 8, ey + 3, TEXT, false);
             final Runnable action = e.action();
             zones.add(new Zone(x, ey, w, 14, () -> {
