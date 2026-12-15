@@ -58,7 +58,10 @@ public class LootCrateItem extends Item {
         level.playSound(null, sp.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.4f, 1.6f);
         ((ServerLevel) level).sendParticles(ParticleTypes.HAPPY_VILLAGER, sp.getX(), sp.getY() + 1, sp.getZ(), 12, 0.4, 0.5, 0.4, 0.1);
         sp.sendSystemMessage(Component.translatable("item.questsicons.crate.opened", count, name).withStyle(ChatFormatting.GOLD), true);
-        return InteractionResult.SUCCESS;
+        // Name what the hand holds now. A plain SUCCESS makes the game treat the crate stack as the hand's item after the
+        // use, and once the last crate is used up it empties the hand. But when no stack of the loot has room, the loot
+        // goes to the first free slot, which is often the slot the crate just left: emptying it deleted the loot.
+        return InteractionResult.SUCCESS.heldItemTransformedTo(sp.getItemInHand(hand));
     }
 
     @Override

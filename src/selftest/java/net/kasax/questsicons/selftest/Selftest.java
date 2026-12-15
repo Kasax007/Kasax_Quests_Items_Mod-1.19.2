@@ -29,6 +29,7 @@ import net.kasax.questsicons.item.ModItems;
 import net.kasax.questsicons.quest.ItemSpec;
 import net.kasax.questsicons.quest.Quest;
 import net.kasax.questsicons.quest.QuestObject;
+import net.kasax.questsicons.quest.RewardTable;
 import net.kasax.questsicons.quest.reward.Rewards;
 import net.kasax.questsicons.server.QuestServer;
 import net.minecraft.advancements.AdvancementHolder;
@@ -96,6 +97,7 @@ public class Selftest implements FabricClientGameTest {
             questBook(sp.getServer());
             theme(sp.getServer());
             editor(sp.getServer());
+            crates(sp.getServer());
             dreamStar(sp.getServer());
             ftbImport(sp.getServer());
         }
@@ -1044,6 +1046,100 @@ public class Selftest implements FabricClientGameTest {
     private static boolean hasStar(MinecraftServer s) {
         DreamStarPedestalBlockEntity be = pedestal(s);
         return be != null && be.getStar().is(ModItems.DREAM_STAR) && s.overworld().getBlockState(PEDESTAL).getValue(DreamStarPedestalBlock.HAS_STAR);
+    }
+
+    // ------------------------------------------------------------------------------- loot crates
+
+    /**
+     * Loot crates in survival, opened with the real use key. Report of 15.12.2026: "items aren't given from the loot
+     * crates unless you already have them in your inventory". The last crate of a stack leaves its slot empty; when no
+     * stack of the loot has room, the loot lands in that very slot, and the server then emptied the hand because the
+     * used-up crate counted as what the hand holds after the use. Each case checks the server, the client and the ground.
+     */
+    private void crates(TestServerContext server) {
+        server.runOnServer(s -> {
+            QuestServer qs = QuestServer.get();
+            qs.book.rewardTables.put("common_crate", table("common_crate", "minecraft:emerald", 3));
+            qs.book.rewardTables.put("rare_crate", table("rare_crate", "minecraft:iron_sword", 1));
+            qs.bookChanged(false);
+        });
+        server.runCommand("gamemode survival @a");
+        server.runCommand("fill -3 150 -3 3 150 3 minecraft:polished_deepslate");
+        server.runCommand("fill -3 151 -3 3 156 3 minecraft:air");
+        server.runCommand("tp @a 0.5 151 0.5 0 -90");   // straight up at the sky: the use key uses the item in the hand
+        ctx.setScreen(() -> null);
+        ctx.waitTicks(20);
+        // Nothing else in the inventory: the crate's own slot is the first free one.
+        openCrates(server, "one crate, empty inventory", 0, new ItemStack[0], ModItems.COMMON_CRATE, 1, Items.EMERALD, 3);
+        ctx.takeScreenshot("qi_crate_opened");
+        // A usual hotbar: tools in front of the crate, so again the crate's slot is the first free one.
+        openCrates(server, "one crate behind tools", 3, new ItemStack[]{new ItemStack(Items.WOODEN_PICKAXE),
+                new ItemStack(Items.WOODEN_AXE), new ItemStack(Items.BREAD, 5)}, ModItems.COMMON_CRATE, 1, Items.EMERALD, 3);
+        // A sword does not stack: it needs a free slot even when the player already has one.
+        openCrates(server, "a sword from the rare crate while holding a sword", 0, new ItemStack[]{ItemStack.EMPTY,
+                new ItemStack(Items.IRON_SWORD)}, ModItems.RARE_CRATE, 1, Items.IRON_SWORD, 2);
+        // A stack of two: the first crate leaves one behind, the second adds to the loot of the first.
+        openCrates(server, "two crates", 0, new ItemStack[0], ModItems.COMMON_CRATE, 2, Items.EMERALD, 6);
+        // The loot already in the inventory (this always worked).
+        openCrates(server, "one crate while having emeralds", 0, new ItemStack[]{ItemStack.EMPTY, new ItemStack(Items.EMERALD, 10)},
+                ModItems.COMMON_CRATE, 1, Items.EMERALD, 13);
+
+        server.runOnServer(s -> {
+            QuestServer qs = QuestServer.get();
+            qs.book.rewardTables.remove("common_crate");
+            qs.book.rewardTables.remove("rare_crate");
+            qs.bookChanged(false);
+        });
+        server.runCommand("clear @a");
+        server.runCommand("gamemode creative @a");
+        ctx.waitTicks(5);
+    }
+
+    /**
+     * Puts {@code hotbar} into the first slots and {@code crates} crates into {@code slot}, selects that slot with its
+     * hotbar key and presses the use key once per crate. Afterwards the inventory must hold {@code lootAfter} of the
+     * loot and no crate, on the server and on the client, and no loot may lie on the ground.
+     */
+    private void openCrates(TestServerContext server, String what, int slot, ItemStack[] hotbar, Item crate, int crates, Item loot, int lootAfter) {
+        server.runCommand("kill @e[type=item]");
+        server.runOnServer(s -> {
+            var inv = player(s).getInventory();
+            inv.clearContent();
+            for (int i = 0; i < hotbar.length; i++) inv.setItem(i, hotbar[i].copy());
+            inv.setItem(slot, new ItemStack(crate, crates));
+        });
+        ctx.waitTicks(5);
+        ctx.getInput().pressKey(o -> o.keyHotbarSlots[slot]);
+        ctx.waitTicks(5);
+        for (int i = 0; i < crates; i++) {
+            ctx.getInput().pressKey(o -> o.keyUse);
+            ctx.waitTicks(8);
+        }
+        ctx.waitTicks(10);
+        String inventory = server.computeOnServer(s -> {
+            var inv = player(s).getInventory();
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < 36; i++) {
+                if (!inv.getItem(i).isEmpty()) b.append(b.isEmpty() ? "" : ", ").append(i).append('=').append(inv.getItem(i).getCount())
+                        .append(' ').append(inv.getItem(i).getItem().getDescriptionId().replaceFirst("^[a-z]+\\.[a-z_]+\\.", ""));
+            }
+            return b.toString();
+        });
+        check("crates: " + what + ": the server has " + lootAfter + " (" + inventory + ")", server.computeOnServer(s ->
+                player(s).getInventory().countItem(loot) == lootAfter && player(s).getInventory().countItem(crate) == 0));
+        check("crates: " + what + ": the client shows the same", ctx.computeOnClient(mc ->
+                mc.player.getInventory().countItem(loot) == lootAfter && mc.player.getInventory().countItem(crate) == 0));
+        check("crates: " + what + ": nothing on the ground", server.computeOnServer(s -> count(s, loot, player(s).blockPosition(), 4)) == 0);
+    }
+
+    private static RewardTable table(String key, String item, int count) {
+        RewardTable t = new RewardTable();
+        t.key = key;
+        RewardTable.Entry e = new RewardTable.Entry();
+        e.item = ItemSpec.of(item);
+        e.count = count;
+        t.entries.add(e);
+        return t;
     }
 
     private static int count(MinecraftServer s, Item item, BlockPos at, double r) {
