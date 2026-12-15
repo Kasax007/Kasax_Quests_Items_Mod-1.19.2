@@ -490,6 +490,7 @@ public final class Forms {
                         .map(id -> id.equals(ThemePalette.CUSTOM) ? Theme.name(id) : Theme.swatch(id, 0, Theme.name(id))).toList())
                 .help(l("help.theme")));
         f.add(new Color("theme_color", l("theme_color"), ThemePalette.BASE_COLOR).help(l("help.theme_color")));
+        f.add(new Bool("allow_player_theme", l("allow_player_theme"), true).help(l("help.allow_player_theme")));
         return f;
     }
 

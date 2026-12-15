@@ -10,8 +10,9 @@ import net.minecraft.network.chat.Component;
 
 /**
  * The colours the quest book and the editor screens draw with. {@link #update()} picks the theme before each frame:
- * the player's own choice ({@link ClientSettings}, button "Theme" in the quest book) or, with "book", the theme of
- * the quest book (book settings, set by the pack). The values start as the purple look.
+ * the player's own choice ({@link ClientSettings}, button "Theme" in the quest book) or, with "book" or when the book
+ * does not allow own choices, the theme of the quest book (book settings, set by the pack). The values start as the
+ * purple look.
  */
 @Environment(EnvType.CLIENT)
 public final class Theme {
@@ -47,14 +48,24 @@ public final class Theme {
     private Theme() {
     }
 
+    /** Whether the player's own choice counts: the book may lock its theme ("Theme button: No" in the book settings). */
+    public static boolean playerMayChoose() {
+        QuestBook b = ClientQuests.book;
+        return b == null || b.allowPlayerTheme;
+    }
+
+    private static boolean followsBook() {
+        return ClientSettings.theme.equals(ClientSettings.BOOK) || !playerMayChoose();
+    }
+
     /** The name of the theme in use now. */
     static String current() {
-        return ClientSettings.theme.equals(ClientSettings.BOOK) ? bookTheme() : ClientSettings.theme;
+        return followsBook() ? bookTheme() : ClientSettings.theme;
     }
 
     /** The RGB colour of the theme in use now (only counts for "custom"). */
     static int currentColor() {
-        if (!ClientSettings.theme.equals(ClientSettings.BOOK)) return ClientSettings.themeColor;
+        if (!followsBook()) return ClientSettings.themeColor;
         QuestBook b = ClientQuests.book;
         return b != null ? b.themeColor : ThemePalette.BASE_COLOR;
     }

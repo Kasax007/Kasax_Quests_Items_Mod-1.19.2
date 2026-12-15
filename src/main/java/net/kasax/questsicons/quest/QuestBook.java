@@ -44,6 +44,8 @@ public final class QuestBook {
     public String theme = ThemePalette.PURPLE;
     /** RGB of a custom theme. */
     public int themeColor = ThemePalette.BASE_COLOR;
+    /** Whether players may pick their own theme (Theme button); false: everyone sees {@link #theme}. */
+    public boolean allowPlayerTheme = true;
     public final List<ChapterGroup> groups = new ArrayList<>();
     public final List<Chapter> chapters = new ArrayList<>();
     public final Map<String, RewardTable> rewardTables = new LinkedHashMap<>();
@@ -170,6 +172,7 @@ public final class QuestBook {
         if (!background.isEmpty()) tag.putString("background", background);
         if (!theme.equals(ThemePalette.PURPLE)) tag.putString("theme", theme);
         if (theme.equals(ThemePalette.CUSTOM)) tag.putInt("theme_color", themeColor);
+        if (!allowPlayerTheme) tag.putBoolean("allow_player_theme", false);
         return tag;
     }
 
@@ -188,6 +191,7 @@ public final class QuestBook {
         // A number (what the editor writes) or "#RRGGBB" (easier to write by hand).
         Integer hex = tag.get("theme_color") instanceof StringTag str ? ThemePalette.parseColor(str.value()) : null;
         themeColor = (hex != null ? hex : tag.getIntOr("theme_color", ThemePalette.BASE_COLOR)) & 0xFFFFFF;
+        allowPlayerTheme = tag.getBooleanOr("allow_player_theme", true);
     }
 
     // ---------------------------------------------------------------- folder IO

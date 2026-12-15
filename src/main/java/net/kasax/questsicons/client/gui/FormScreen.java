@@ -105,6 +105,9 @@ public class FormScreen extends QiScreen {
             int h = f.height(this);
             boolean vis = y >= top - 1 && y + h <= bottom + 1;
             f.layout(this, fx, y, fw, vis);
+            f.drawnX = fx + LABEL_W;
+            f.drawnY = y;
+            f.drawnVisible = vis;
             String err = showErrors ? f.validate(this) : null;
             if (err != null) g.fill(fx - 3, y - 1, fx - 1, y + h + 1, QuestBookScreen.RED);
             if (y + h >= top && y <= bottom) {
@@ -188,6 +191,14 @@ public class FormScreen extends QiScreen {
         return null;
     }
 
+    /** For tests: the centre of the button of the field with this label (Yes/No, a choice), or null if it is not shown. */
+    public float[] buttonPos(String label) {
+        for (Field f : fields) {
+            if (f.label != null && f.label.getString().equals(label) && f.drawnVisible) return new float[]{f.drawnX + 30, f.drawnY + 10};
+        }
+        return null;
+    }
+
     // =================================================================================================================
     // Fields
     // =================================================================================================================
@@ -195,6 +206,10 @@ public class FormScreen extends QiScreen {
     public abstract static class Field {
         final @Nullable Component label;
         @Nullable Component help;
+        /** Where the field's content was drawn last (for tests). */
+        int drawnX;
+        int drawnY;
+        boolean drawnVisible;
 
         Field(@Nullable Component label) {
             this.label = label;

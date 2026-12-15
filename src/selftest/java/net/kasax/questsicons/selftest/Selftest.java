@@ -286,21 +286,54 @@ public class Selftest implements FabricClientGameTest {
         ctx.waitTicks(3);
         check("theme: the player's pink wins over the book's green", border() == ThemePalette.of("pink", 0)[ThemePalette.BORDER]);
 
+        // The pack can lock its theme: "Theme button: No" hides the button, everyone sees the book's theme.
+        ctx.runOnClient(mc -> screen(mc).setEditMode(true));
+        ctx.waitTicks(5);
+        check("theme: open the book settings again", press(tr("questsicons.edit.book_settings")));
+        check("theme: switch the Theme button off", pressField(tr("questsicons.form.allow_player_theme")));
+        ctx.takeScreenshot("qi_theme_lock_setting");
+        check("theme: save the book settings", press(tr("questsicons.edit.save")));
+        ctx.waitTicks(20);
+        check("theme: the server's book locks the theme", !server.computeOnServer(s -> QuestServer.get().book.allowPlayerTheme));
+        ctx.runOnClient(mc -> screen(mc).setEditMode(false));
+        ctx.waitTicks(3);
+        check("theme: the Theme button is gone", zone(themeButton) == null);
+        check("theme: the player's pink is ignored, the book's green is drawn", border() == ThemePalette.of("green", 0)[ThemePalette.BORDER]
+                && ctx.computeOnClient(mc -> ClientSettings.theme).equals("pink"));
+        clickQuest(welcome);
+        ctx.takeScreenshot("qi_theme_locked");
+        ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        ctx.waitTicks(3);
+
         // Leave the starter book and the player's file as they were.
         server.runOnServer(s -> {
             QuestServer qs = QuestServer.get();
             qs.book.theme = ThemePalette.PURPLE;
+            qs.book.allowPlayerTheme = true;
             qs.bookChanged(true);
         });
         ctx.runOnClient(mc -> ClientSettings.setTheme(ClientSettings.BOOK, ThemePalette.BASE_COLOR));
         ctx.waitTicks(10);
         check("theme: purple at the end", border() == 0xFF7E0CC9 && ctx.computeOnClient(mc -> ClientQuests.book.theme).equals(ThemePalette.PURPLE));
+        check("theme: the Theme button is back", zone(themeButton) != null);
         ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
         ctx.waitTicks(3);
     }
 
     private int border() {
         return ctx.computeOnClient(mc -> Theme.BORDER);
+    }
+
+    /** Clicks the button of a form field (Yes/No or a choice), found by the field's label. */
+    private boolean pressField(String fieldLabel) {
+        scrollUntil(() -> ctx.computeOnClient(mc -> mc.gui.screen() instanceof FormScreen f && f.buttonPos(fieldLabel) != null));
+        float[] pos = ctx.computeOnClient(mc -> mc.gui.screen() instanceof FormScreen f ? f.buttonPos(fieldLabel) : null);
+        if (pos == null) {
+            System.out.println("[selftest] no button for the field '" + fieldLabel + "'");
+            return false;
+        }
+        click(pos[0], pos[1]);
+        return true;
     }
 
     /** A theme menu entry or book-form value as the zone sees it: "■ Blue" ("custom_pick": "■ Custom..."). */

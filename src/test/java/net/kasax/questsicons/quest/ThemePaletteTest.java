@@ -126,6 +126,11 @@ class ThemePaletteTest {
         c.readData(b.writeData());
         assertEquals(ThemePalette.CUSTOM, c.theme);
         assertEquals(0x123456, c.themeColor);
+        assertTrue(c.allowPlayerTheme, "players may pick their own theme unless the pack says no");
+        assertFalse(b.writeData().contains("allow_player_theme"), "the default is not written");
+        b.allowPlayerTheme = false;
+        c.readData(b.writeData());
+        assertFalse(c.allowPlayerTheme);
     }
 
     @Test

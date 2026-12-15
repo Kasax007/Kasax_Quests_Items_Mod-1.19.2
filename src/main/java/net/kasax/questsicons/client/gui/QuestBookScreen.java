@@ -704,12 +704,14 @@ public class QuestBookScreen extends Screen {
         // Close
         x -= 20;
         button(g, x, 4, 18, 16, Component.literal("✕"), mouseX, mouseY, this::onClose);
-        // Theme (the player's own colours)
-        Component themeLabel = Component.translatable("questsicons.gui.theme");
-        int tw = font.width(themeLabel) + 12;
-        x -= tw + 4;
-        final int themeX = x;
-        button(g, x, 4, tw, 16, themeLabel, mouseX, mouseY, () -> openThemeMenu(themeX, TOP));
+        // Theme (the player's own colours), unless the pack locks the book's theme
+        if (Theme.playerMayChoose()) {
+            Component themeLabel = Component.translatable("questsicons.gui.theme");
+            int tw = font.width(themeLabel) + 12;
+            x -= tw + 4;
+            final int themeX = x;
+            button(g, x, 4, tw, 16, themeLabel, mouseX, mouseY, () -> openThemeMenu(themeX, TOP));
+        }
         if (ClientQuests.canEdit) {
             Component label = Component.translatable(editMode ? "questsicons.edit.on" : "questsicons.edit.off");
             int w = font.width(label) + 12;
