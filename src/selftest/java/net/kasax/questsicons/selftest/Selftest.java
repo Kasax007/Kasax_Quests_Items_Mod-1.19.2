@@ -19,6 +19,12 @@ import net.kasax.questsicons.block.DreamStarPedestalBlockEntity;
 import net.kasax.questsicons.block.ModBlocks;
 import net.kasax.questsicons.client.ClientQuests;
 import net.kasax.questsicons.client.ClientSettings;
+import net.kasax.questsicons.client.DefaultServerRunner;
+import net.kasax.questsicons.client.DefaultServers;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.ServerList;
 import net.kasax.questsicons.client.gui.Theme;
 import net.kasax.questsicons.quest.ThemePalette;
 import net.kasax.questsicons.client.gui.FormScreen;
@@ -54,12 +60,16 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /**
@@ -84,6 +94,7 @@ public class Selftest implements FabricClientGameTest {
             mc.options.guiScale().set(2);
             mc.resizeGui();
         });
+        defaultServers();
         try (TestSingleplayerContext sp = ctx.worldBuilder().adjustSettings(s -> {
             s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
             s.setAllowCommands(true);
@@ -105,6 +116,93 @@ public class Selftest implements FabricClientGameTest {
         editorOnDedicatedServer();
         if (!failed.isEmpty()) throw new AssertionError("self-test checks failed: " + failed);
         System.out.println("[selftest] all checks passed");
+    }
+
+    // ------------------------------------------------------------------------------- default servers
+
+    /** The addresses of the visible servers in servers.dat, in order (name|address). */
+    private static List<String> serverList() {
+        ServerList list = new ServerList(Minecraft.getInstance());
+        list.load();
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) out.add(list.get(i).name + "|" + list.get(i).ip);
+        return out;
+    }
+
+    /**
+     * The pack's default servers (pack_options.json "default_servers") on the real servers.dat of the game: added on top
+     * of the player's servers, a hidden Direct Connect entry shown, an address the player has not added twice, nothing
+     * again after a restart or after the player deleted it, and an unreadable servers.dat left alone.
+     * The game folder's own servers.dat is put back afterwards. The addresses end in .invalid, so no ping leaves the machine.
+     */
+    private void defaultServers() {
+        Path dir = FabricLoader.getInstance().getGameDir();
+        Path dat = dir.resolve("servers.dat");
+        Path backup = dir.resolve("servers.dat.selftest-backup");
+        Path journal = FabricLoader.getInstance().getConfigDir().resolve("questsicons").resolve("selftest_default_servers.txt");
+        String json = """
+                {"default_servers": [
+                  {"id": "qi-selftest-top", "name": "QI Test Server", "address": "qi-test.example.invalid"},
+                  {"id": "qi-selftest-hidden", "name": "Hidden One", "address": "hidden.example.invalid:25565", "position": "bottom"},
+                  {"id": "qi-selftest-known", "name": "Known Twice", "address": "SMP.example.invalid:25565"}
+                ]}""";
+        try {
+            Files.deleteIfExists(backup);
+            if (Files.exists(dat)) Files.move(dat, backup);
+            Files.deleteIfExists(journal);
+            // The player's list: two servers they added and one they joined with Direct Connect (hidden).
+            ctx.runOnClient(mc -> {
+                ServerList list = new ServerList(mc);
+                list.add(new ServerData("My SMP", "smp.example.invalid", ServerData.Type.OTHER), false);
+                list.add(new ServerData("Friends", "friends.example.invalid:25570", ServerData.Type.OTHER), false);
+                list.add(new ServerData("Server", "hidden.example.invalid", ServerData.Type.OTHER), true);
+                list.save();
+            });
+            Map<String, String> first = ctx.computeOnClient(mc -> DefaultServerRunner.run(mc, json, journal));
+            List<String> after = ctx.computeOnClient(mc -> serverList());
+            check("default servers: the first start runs all three entries " + first, first.size() == 3);
+            check("default servers: the pack's server is on top, the player's keep their order, the hidden one is shown at the bottom " + after,
+                    after.equals(List.of("QI Test Server|qi-test.example.invalid", "My SMP|smp.example.invalid",
+                            "Friends|friends.example.invalid:25570", "Hidden One|hidden.example.invalid")));
+            check("default servers: an address the player has is not added twice (" + first.get("qi-selftest-known") + ")",
+                    first.getOrDefault("qi-selftest-known", "").startsWith("already listed as 'My SMP'"));
+            check("default servers: the journal has the three ids",
+                    DefaultServers.readJournal(journal).equals(Set.of("qi-selftest-top", "qi-selftest-hidden", "qi-selftest-known")));
+            ctx.setScreen(() -> new JoinMultiplayerScreen(new TitleScreen()));
+            ctx.waitTicks(10);
+            ctx.takeScreenshot("qi_default_servers");
+            ctx.setScreen(TitleScreen::new);
+
+            Map<String, String> again = ctx.computeOnClient(mc -> DefaultServerRunner.run(mc, json, journal));
+            check("default servers: the next start changes nothing " + again, again.isEmpty() && ctx.computeOnClient(mc -> serverList()).equals(after));
+            ctx.runOnClient(mc -> {
+                ServerList list = new ServerList(mc);
+                list.load();
+                list.remove(list.get(0));
+                list.save();
+            });
+            Map<String, String> deleted = ctx.computeOnClient(mc -> DefaultServerRunner.run(mc, json, journal));
+            check("default servers: a server the player deleted stays deleted " + deleted,
+                    deleted.isEmpty() && ctx.computeOnClient(mc -> serverList()).size() == 3);
+
+            byte[] broken = "not a server list".getBytes(StandardCharsets.UTF_8);
+            Files.write(dat, broken);
+            Map<String, String> unreadable = ctx.computeOnClient(mc -> DefaultServerRunner.run(mc,
+                    "{\"default_servers\": [{\"id\": \"qi-selftest-new\", \"name\": \"New\", \"address\": \"new.example.invalid\"}]}", journal));
+            check("default servers: an unreadable servers.dat stays as it is " + unreadable,
+                    unreadable.isEmpty() && Arrays.equals(Files.readAllBytes(dat), broken) && !DefaultServers.readJournal(journal).contains("qi-selftest-new"));
+        } catch (IOException e) {
+            check("default servers: test files (" + e + ")", false);
+        } finally {
+            try {
+                Files.deleteIfExists(dat);
+                Files.deleteIfExists(dir.resolve("servers.dat_old"));
+                if (Files.exists(backup)) Files.move(backup, dat);
+                Files.deleteIfExists(journal);
+            } catch (IOException e) {
+                check("default servers: put back servers.dat (" + e + ")", false);
+            }
+        }
     }
 
     // ------------------------------------------------------------------------------- quest book
