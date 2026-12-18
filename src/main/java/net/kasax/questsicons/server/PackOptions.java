@@ -22,6 +22,10 @@ import java.nio.file.Path;
  *   "upgraded_iron_chests_tidy": "off_by_default"
  * }
  * </pre>
+ *
+ * The same file holds {@code "pack_fixes"} (fixes for other mods, read once at game start because they are mixins:
+ * see {@link net.kasax.questsicons.packfix.PackFixes}) and, on the client, {@code "key_migrations"} and
+ * {@code "default_servers"}.
  */
 public record PackOptions(boolean ironChestsTidyOffByDefault) {
     public static final PackOptions DEFAULT = new PackOptions(false);

@@ -1,0 +1,61 @@
+package net.kasax.questsicons.packfix;
+
+import java.util.List;
+
+/**
+ * Fixes for other mods that a modpack can switch on in {@code config/questsicons/pack_options.json} ({@code "pack_fixes"}).
+ * Every fix is off unless the pack switches it on, and it only does something when the mods it fixes are installed.
+ * <p>
+ * This class is read while the mixins are set up, before Minecraft has started: it must not use any Minecraft class.
+ */
+public enum PackFix {
+    /** More Axolotl Variants API reads the colour of axolotls saved before it came into the pack as lucy (pink). */
+    AXOLOTL_LEGACY_VARIANT("axolotl_legacy_variant", "AxolotlLegacyVariantMixin", "mavapi"),
+    /** Decocraft: a sink on a filler block asks itself for its height without end and crashes the server. */
+    DECOCRAFT_SINK_LOOP("decocraft_sink_loop", "DecoRestOffsetGuardMixin", "decocraft"),
+    /** BetterEnd: a tree next to an already generated chunk can keep End world generation busy for good. */
+    BETTEREND_TREE_FUR("betterend_tree_fur", "EndTreeHelperMixin", "betterend"),
+    /** Farming for Blockheads with Not Enough Recipe Book: the Market opens empty. */
+    FARMING_MARKET_DISPLAYS("farming_market_displays", "MarketDisplaysMixin", "farmingforblockheads", "nerb");
+
+    private final String id;
+    private final String mixin;
+    private final List<String> mods;
+
+    PackFix(String id, String mixin, String... mods) {
+        this.id = id;
+        this.mixin = mixin;
+        this.mods = List.of(mods);
+    }
+
+    /** The key in {@code "pack_fixes"}. */
+    public String id() {
+        return id;
+    }
+
+    /** Simple name of the mixin class in {@code net.kasax.questsicons.packfix.mixin}. */
+    public String mixin() {
+        return mixin;
+    }
+
+    /** Mod ids that must all be installed for the fix to be applied. */
+    public List<String> mods() {
+        return mods;
+    }
+
+    public static PackFix byId(String id) {
+        for (PackFix fix : values()) {
+            if (fix.id.equals(id)) return fix;
+        }
+        return null;
+    }
+
+    /** The fix a mixin class belongs to (full or simple class name), or null. */
+    public static PackFix byMixin(String mixinClassName) {
+        String simple = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
+        for (PackFix fix : values()) {
+            if (fix.mixin.equals(simple)) return fix;
+        }
+        return null;
+    }
+}
