@@ -10,7 +10,9 @@
     "EndTreeHelperMixin",
     "MarketDisplaysMixin"
   ],
-  "client": [],
+  "client": [
+    "LanguageFileGuardMixin"
+  ],
   "injectors": {
     "defaultRequire": 0
   }

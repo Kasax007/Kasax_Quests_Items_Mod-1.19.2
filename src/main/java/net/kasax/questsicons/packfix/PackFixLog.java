@@ -27,6 +27,12 @@ public final class PackFixLog {
         return FUR_SKIPPED.get();
     }
 
+    /** lang_skip_broken_files: a pack's lang file could not be read; the other translations of the language load. */
+    public static void brokenLanguageFile(String languageCode, String packId, RuntimeException e) {
+        PackFixes.LOGGER.warn("Pack fix lang_skip_broken_files: skipped the broken lang/{}.json of {} ({}); the other "
+                + "translations of the language load, this mod's texts fall back to English", languageCode, packId, e.toString());
+    }
+
     /** farming_market_displays rebuilt the Market's displays. */
     public static void marketDisplaysKept(int displays, int recipes) {
         PackFixes.LOGGER.info("Pack fix farming_market_displays: kept {} Market offers ({} recipes) that Not Enough Recipe Book leaves out",

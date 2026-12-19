@@ -3,8 +3,9 @@ package net.kasax.questsicons.packfix;
 import java.util.List;
 
 /**
- * Fixes for other mods that a modpack can switch on in {@code config/questsicons/pack_options.json} ({@code "pack_fixes"}).
- * Every fix is off unless the pack switches it on, and it only does something when the mods it fixes are installed.
+ * Fixes for other mods (and for Minecraft itself) that a modpack can switch on in {@code config/questsicons/pack_options.json}
+ * ({@code "pack_fixes"}). Every fix is off unless the pack switches it on, and it only does something when the mods it
+ * fixes are installed.
  * <p>
  * This class is read while the mixins are set up, before Minecraft has started: it must not use any Minecraft class.
  */
@@ -16,7 +17,9 @@ public enum PackFix {
     /** BetterEnd: a tree next to an already generated chunk can keep End world generation busy for good. */
     BETTEREND_TREE_FUR("betterend_tree_fur", "EndTreeHelperMixin", "betterend"),
     /** Farming for Blockheads with Not Enough Recipe Book: the Market opens empty. */
-    FARMING_MARKET_DISPLAYS("farming_market_displays", "MarketDisplaysMixin", "farmingforblockheads", "nerb");
+    FARMING_MARKET_DISPLAYS("farming_market_displays", "MarketDisplaysMixin", "farmingforblockheads", "nerb"),
+    /** Minecraft: one broken lang file of any mod stops the whole language (Korean with Chalk 3.2.0): skip that file. */
+    LANG_SKIP_BROKEN_FILES("lang_skip_broken_files", "LanguageFileGuardMixin");
 
     private final String id;
     private final String mixin;
