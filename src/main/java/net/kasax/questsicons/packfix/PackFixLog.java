@@ -2,6 +2,7 @@ package net.kasax.questsicons.packfix;
 
 import net.minecraft.core.BlockPos;
 
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Log lines of the pack fixes while the game runs (only loaded once a fix steps in). */
@@ -31,6 +32,22 @@ public final class PackFixLog {
     public static void brokenLanguageFile(String languageCode, String packId, RuntimeException e) {
         PackFixes.LOGGER.warn("Pack fix lang_skip_broken_files: skipped the broken lang/{}.json of {} ({}); the other "
                 + "translations of the language load, this mod's texts fall back to English", languageCode, packId, e.toString());
+    }
+
+    /** ledger_fake_players: Ledger did not know the player of an action; its row was added with a name. */
+    public static void ledgerPlayerAdded(UUID playerId, String name) {
+        PackFixes.LOGGER.info("Pack fix ledger_fake_players: Ledger did not know the player {} ({}), likely a fake player of a "
+                + "machine; added it so Ledger can save its actions", name, playerId);
+    }
+
+    /** ledger_fake_players: adding the row failed; Ledger goes on as without the fix. */
+    public static void ledgerPlayerNotAdded(UUID playerId, String name, Throwable e) {
+        PackFixes.LOGGER.warn("Pack fix ledger_fake_players: could not add the player {} ({}) to Ledger: {}", name, playerId, e.toString());
+    }
+
+    /** ledger_fake_players: this Ledger has no insertOrUpdatePlayer; the fix stays out of the way (logged once). */
+    public static void ledgerFixUnavailable(Exception e) {
+        PackFixes.LOGGER.warn("Pack fix ledger_fake_players does not fit this Ledger version and does nothing: {}", e.toString());
     }
 
     /** farming_market_displays rebuilt the Market's displays. */

@@ -19,7 +19,9 @@ public enum PackFix {
     /** Farming for Blockheads with Not Enough Recipe Book: the Market opens empty. */
     FARMING_MARKET_DISPLAYS("farming_market_displays", "MarketDisplaysMixin", "farmingforblockheads", "nerb"),
     /** Minecraft: one broken lang file of any mod stops the whole language (Korean with Chalk 3.2.0): skip that file. */
-    LANG_SKIP_BROKEN_FILES("lang_skip_broken_files", "LanguageFileGuardMixin");
+    LANG_SKIP_BROKEN_FILES("lang_skip_broken_files", "LanguageFileGuardMixin"),
+    /** Ledger: one action of a player that never joined (a machine's fake player) stops Ledger from saving anything. */
+    LEDGER_FAKE_PLAYERS("ledger_fake_players", "LedgerFakePlayerMixin", "ledger");
 
     private final String id;
     private final String mixin;
