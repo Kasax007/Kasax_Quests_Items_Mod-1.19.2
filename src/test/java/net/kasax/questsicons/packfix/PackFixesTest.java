@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PackFixesTest {
     private static final String ALL_ON = "{\"pack_fixes\": {\"axolotl_legacy_variant\": true, \"decocraft_sink_loop\": true,"
             + " \"betterend_tree_fur\": true, \"farming_market_displays\": true, \"lang_skip_broken_files\": true,"
-            + " \"ledger_fake_players\": true}}";
+            + " \"ledger_fake_players\": true, \"ledger_container_close\": true, \"worldgen_read_warnings\": true}}";
 
     @Test
     void everyFixIsOffUnlessThePackSwitchesItOn() {
@@ -67,7 +67,8 @@ class PackFixesTest {
     void aFixIsOnlyAppliedWhenAllItsModsAreInstalled() {
         Path file = Path.of("pack_options.json");
         Set<String> mods = Set.of("mavapi", "farmingforblockheads", "betterend");
-        assertEquals(EnumSet.of(PackFix.AXOLOTL_LEGACY_VARIANT, PackFix.BETTEREND_TREE_FUR, PackFix.LANG_SKIP_BROKEN_FILES),
+        assertEquals(EnumSet.of(PackFix.AXOLOTL_LEGACY_VARIANT, PackFix.BETTEREND_TREE_FUR, PackFix.LANG_SKIP_BROKEN_FILES,
+                        PackFix.WORLDGEN_READ_WARNINGS),
                 PackFixes.active(EnumSet.allOf(PackFix.class), mods::contains, file)); // the Market fix also needs nerb
         assertEquals(EnumSet.allOf(PackFix.class), PackFixes.active(EnumSet.allOf(PackFix.class), m -> true, file));
         // a fix for Minecraft itself needs no mod
@@ -77,6 +78,88 @@ class PackFixesTest {
         assertEquals(EnumSet.of(PackFix.LEDGER_FAKE_PLAYERS),
                 PackFixes.active(EnumSet.of(PackFix.LEDGER_FAKE_PLAYERS), Set.of("ledger")::contains, file));
         assertTrue(PackFixes.active(EnumSet.of(PackFix.LEDGER_FAKE_PLAYERS), mods::contains, file).isEmpty());
+        assertEquals(EnumSet.of(PackFix.LEDGER_CONTAINER_CLOSE),
+                PackFixes.active(EnumSet.of(PackFix.LEDGER_CONTAINER_CLOSE), Set.of("ledger")::contains, file));
+        assertTrue(PackFixes.active(EnumSet.of(PackFix.LEDGER_CONTAINER_CLOSE), mods::contains, file).isEmpty());
+    }
+
+    /** A key whose hash follows a value that changes in place, like an item component changed after Ledger noted it. */
+    static final class Changing {
+        int value;
+
+        Changing(int value) {
+            this.value = value;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Changing c && c.value == value;
+        }
+
+        @Override
+        public int hashCode() {
+            return Integer.hashCode(value);
+        }
+    }
+
+    @Test
+    void ledgersNoteIsRebuiltWhenAKeyChangedAfterItWasNoted() {
+        java.util.Map<Object, Object> note = new java.util.HashMap<>();
+        Changing paper = new Changing(1);
+        Changing stone = new Changing(50);
+        note.put(paper, 3);
+        note.put(stone, -2);
+        assertEquals(0, LedgerContainers.rehash(note), "nothing changed: the note is left alone");
+        paper.value = 2; // the item changed in place
+        assertNull(note.get(paper), "the bug: Ledger's lookup of its own key gives null (and Ledger throws)");
+        assertEquals(1, LedgerContainers.rehash(note));
+        assertEquals(3, note.get(paper), "after the rebuild every key finds its amount");
+        assertEquals(-2, note.get(stone));
+        assertEquals(2, note.size());
+        for (Object key : note.keySet()) assertNotNull(note.get(key));
+
+        Changing other = new Changing(7);
+        note.put(other, 5);
+        other.value = 2; // now equal to paper: the amounts are added up
+        assertEquals(1, LedgerContainers.rehash(note));
+        assertEquals(8, note.get(new Changing(2)));
+        assertEquals(2, note.size());
+    }
+
+    @Test
+    void onlyExceptionsOutOfLedgersCloseLoggingAreCaught() {
+        RuntimeException ledger = new NullPointerException("Map.get returned null");
+        ledger.setStackTrace(new StackTraceElement[]{
+                new StackTraceElement("net.minecraft.world.inventory.AbstractContainerMenu", "handler$cpd000$ledger$ledgerCloseScreenLogChanges", "x", 1),
+                new StackTraceElement("net.minecraft.world.inventory.AbstractContainerMenu", "removed", "x", 2),
+                new StackTraceElement("net.minecraft.world.inventory.AbstractContainerMenu", "wrapMethod$questsicons$closeDespiteLedger", "x", 3)});
+        assertTrue(LedgerContainers.thrownByLedger(ledger));
+        RuntimeException menu = new IllegalStateException("from the menu itself");
+        menu.setStackTrace(new StackTraceElement[]{
+                new StackTraceElement("net.minecraft.world.inventory.ChestMenu", "removed", "x", 1),
+                new StackTraceElement("net.minecraft.world.inventory.AbstractContainerMenu", "wrapMethod$questsicons$closeDespiteLedger", "x", 2),
+                new StackTraceElement("net.minecraft.world.inventory.AbstractContainerMenu", "handler$cpd000$ledger$ledgerCloseScreenLogChanges", "x", 3)});
+        assertTrue(!LedgerContainers.thrownByLedger(menu), "a Ledger frame below our wrapper does not count");
+    }
+
+    @Test
+    void worldgenWarningsAreLoggedThreeTimesPerKindThenCounted() {
+        WorldgenWarnings.reset();
+        String village = "Detected unsafe terrain read during worldgen: reading from chunk [610, -469] while generating chunk [611, -467] "
+                + "(distance: 2, write radius: 1), step: minecraft:features, currently generating: ResourceKey[minecraft:worldgen/structure / graveyard:overrun_plains_village]";
+        String kind = "minecraft:features, currently generating: ResourceKey[minecraft:worldgen/structure / graveyard:overrun_plains_village]";
+        assertEquals(kind, WorldgenWarnings.kind(village));
+        int logged = 0;
+        for (int i = 0; i < 2500; i++) {
+            if (WorldgenWarnings.shouldLog(village.replace("610", Integer.toString(600 + i % 20)))) logged++;
+        }
+        assertEquals(3, logged);
+        assertEquals(2500, WorldgenWarnings.count(kind));
+        String other = village.replace("overrun_plains_village", "overrun_snowy_village");
+        assertTrue(WorldgenWarnings.shouldLog(other), "another structure gets its own first lines");
+        assertTrue(PackFixLog.isMilestone(1000) && PackFixLog.isMilestone(100000));
+        assertTrue(!PackFixLog.isMilestone(999) && !PackFixLog.isMilestone(2000) && !PackFixLog.isMilestone(10));
+        WorldgenWarnings.reset();
     }
 
     @Test

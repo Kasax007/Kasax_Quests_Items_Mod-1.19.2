@@ -9,7 +9,9 @@
     "DecoRestOffsetGuardMixin",
     "EndTreeHelperMixin",
     "MarketDisplaysMixin",
-    "LedgerFakePlayerMixin"
+    "LedgerFakePlayerMixin",
+    "LedgerContainerCloseMixin",
+    "WorldgenReadWarningsMixin"
   ],
   "client": [
     "LanguageFileGuardMixin"

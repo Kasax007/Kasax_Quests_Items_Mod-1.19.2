@@ -63,9 +63,54 @@ public final class TeamData {
         other.progress.long2LongEntrySet().forEach(e -> {
             if (e.getLongValue() > progress.get(e.getLongKey())) progress.put(e.getLongKey(), e.getLongValue());
         });
+        teamClaimed.addAll(other.teamClaimed);
+        keepClaimsOf(other, player);
+    }
+
+    /**
+     * Whether {@code joiner} (the team a player comes from) has progress this team does not have: a quest done that this
+     * team has not done, or a task further along. If not, joining changes nothing for anybody and there is nothing to choose.
+     */
+    public boolean lacksProgressOf(TeamData joiner) {
+        for (long quest : joiner.completed.keySet()) {
+            if (!completed.containsKey(quest)) return true;
+        }
+        for (var e : joiner.progress.long2LongEntrySet()) {
+            if (e.getLongValue() > progress.get(e.getLongKey())) return true;
+        }
+        return false;
+    }
+
+    /**
+     * {@code player} joins this team from {@code other} in the way they chose (see JoinMode). Whatever they chose, rewards
+     * already claimed stay claimed: the player's own ones, the team rewards of this team and, when the player's progress
+     * comes along, the team rewards of their old team. So nothing can be claimed twice, not even after starting over.
+     */
+    public void join(TeamData other, UUID player, JoinMode mode) {
+        switch (mode) {
+            case COMBINE -> mergeFrom(other, player);
+            case TEAM -> keepClaimsOf(other, player);
+            case MINE -> {
+                completed.clear();
+                completed.putAll(other.completed);
+                progress.clear();
+                progress.putAll(other.progress);
+                teamClaimed.addAll(other.teamClaimed);
+                keepClaimsOf(other, player);
+            }
+            case FRESH -> {
+                completed.clear();
+                progress.clear();
+                teamClaimed.addAll(other.teamClaimed);
+                keepClaimsOf(other, player);
+            }
+        }
+    }
+
+    /** The rewards {@code player} claimed in {@code other} stay claimed here, and their free book stays given. */
+    private void keepClaimsOf(TeamData other, UUID player) {
         LongOpenHashSet theirs = other.claimed.get(player);
         if (theirs != null && !theirs.isEmpty()) claimed.computeIfAbsent(player, k -> new LongOpenHashSet()).addAll(theirs);
-        teamClaimed.addAll(other.teamClaimed);
         if (other.gotBook.contains(player)) gotBook.add(player);
     }
 

@@ -21,7 +21,11 @@ public enum PackFix {
     /** Minecraft: one broken lang file of any mod stops the whole language (Korean with Chalk 3.2.0): skip that file. */
     LANG_SKIP_BROKEN_FILES("lang_skip_broken_files", "LanguageFileGuardMixin"),
     /** Ledger: one action of a player that never joined (a machine's fake player) stops Ledger from saving anything. */
-    LEDGER_FAKE_PLAYERS("ledger_fake_players", "LedgerFakePlayerMixin", "ledger");
+    LEDGER_FAKE_PLAYERS("ledger_fake_players", "LedgerFakePlayerMixin", "ledger"),
+    /** Ledger: closing a container whose item changed after Ledger noted it crashes the server (when the player leaves). */
+    LEDGER_CONTAINER_CLOSE("ledger_container_close", "LedgerContainerCloseMixin", "ledger"),
+    /** Minecraft: every read of a structure outside the chunks it may change is logged (The Graveyard: 1.4 million lines a day). */
+    WORLDGEN_READ_WARNINGS("worldgen_read_warnings", "WorldgenReadWarningsMixin");
 
     private final String id;
     private final String mixin;
