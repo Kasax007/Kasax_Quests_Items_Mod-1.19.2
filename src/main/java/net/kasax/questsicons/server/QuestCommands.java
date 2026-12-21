@@ -142,10 +142,10 @@ public final class QuestCommands {
         QuestSavedData data = qs.data();
         TeamData current = qs.team(p);
         String name = StringArgumentType.getString(c, "name");
-        if (current.members.size() == 1 && current.owner.equals(p.getUUID())) {
-            current.name = name;
+        if (current.owner.equals(p.getUUID())) {
+            current.name = name;     // the owner renames the team; up to 1.3.11 the owner of a shared team left it here
         } else {
-            leave(qs, p, current);
+            leave(qs, p, current);   // a member starts an own team, with a copy of the progress made together
             TeamData t = data.teamOf(p.getUUID(), p.getGameProfile().name());
             t.name = name;
         }
@@ -179,6 +179,8 @@ public final class QuestCommands {
         }
         TeamData current = qs.team(p);
         if (current == target) return 0;
+        // The team takes over what the player had done (up to 1.3.11 it was dropped).
+        target.mergeFrom(current, p.getUUID());
         // Only leave the old team here: leave() would also make a fresh personal team that kept the player as a
         // member, and after a restart the player ended up back in that empty team instead of the one they joined.
         removeFromTeam(qs, p, current);
@@ -222,14 +224,11 @@ public final class QuestCommands {
         qs.data().setDirty();
     }
 
-    /** Removes the player from a shared team; they get a fresh personal team. */
+    /** Removes the player from a shared team; they get a personal team with a copy of the progress made together. */
     private static void leave(QuestServer qs, ServerPlayer p, TeamData team) {
         UUID u = p.getUUID();
+        TeamData fresh = team.copyFor(u, p.getGameProfile().name());
         removeFromTeam(qs, p, team);
-        TeamData fresh = new TeamData(UUID.randomUUID(), p.getGameProfile().name(), u);
-        fresh.members.add(u);
-        fresh.memberNames.put(u, p.getGameProfile().name());
-        fresh.gotBook.add(u);
         qs.data().teams.put(fresh.id, fresh);
         qs.data().playerTeam.put(u, fresh.id);
         qs.data().setDirty();

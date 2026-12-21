@@ -48,6 +48,45 @@ public final class TeamData {
         else claimed.computeIfAbsent(player, k -> new LongOpenHashSet()).add(rewardId);
     }
 
+    /**
+     * Takes over the quest progress of {@code other} when {@code player} joins this team from it: completed quests are
+     * joined (the earlier time is kept), each task keeps the higher progress, and rewards already claimed stay claimed
+     * (the player's own ones, and team rewards for the whole team, so nothing can be claimed twice). Up to 1.3.11 the
+     * joiner's progress was dropped (Discord, 21.12.2026: "it didn't sync our progress").
+     */
+    public void mergeFrom(TeamData other, UUID player) {
+        other.completed.long2LongEntrySet().forEach(e -> {
+            long id = e.getLongKey();
+            long time = e.getLongValue();
+            completed.put(id, completed.containsKey(id) ? Math.min(completed.get(id), time) : time);
+        });
+        other.progress.long2LongEntrySet().forEach(e -> {
+            if (e.getLongValue() > progress.get(e.getLongKey())) progress.put(e.getLongKey(), e.getLongValue());
+        });
+        LongOpenHashSet theirs = other.claimed.get(player);
+        if (theirs != null && !theirs.isEmpty()) claimed.computeIfAbsent(player, k -> new LongOpenHashSet()).addAll(theirs);
+        teamClaimed.addAll(other.teamClaimed);
+        if (other.gotBook.contains(player)) gotBook.add(player);
+    }
+
+    /**
+     * A new personal team for {@code player}, who leaves this one: it starts with a copy of the progress made together
+     * (completed quests, task progress, the player's claimed rewards and the team rewards already claimed). Up to 1.3.11 a
+     * player who left started from nothing.
+     */
+    public TeamData copyFor(UUID player, String playerName) {
+        TeamData t = new TeamData(UUID.randomUUID(), playerName, player);
+        t.members.add(player);
+        t.memberNames.put(player, playerName);
+        t.completed.putAll(completed);
+        t.progress.putAll(progress);
+        LongOpenHashSet mine = claimed.get(player);
+        if (mine != null) t.claimed.put(player, new LongOpenHashSet(mine));
+        t.teamClaimed.addAll(teamClaimed);
+        t.gotBook.add(player);
+        return t;
+    }
+
     /** A read-only view as seen by one member. */
     public ProgressView viewFor(UUID player) {
         return new ProgressView() {
