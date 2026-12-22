@@ -32,7 +32,13 @@ public enum PackFix {
     MISSING_NAMES("missing_names", "MissingNamesMixin"),
     /** RFTools: the Builder and the Shield Projector place blocks in other players' claims, the absorbers take blocks there. */
     RFTOOLS_CLAIMS("rftools_claims", List.of("RftoolsBuilderClaimsMixin", "RftoolsShieldClaimsMixin", "RftoolsAbsorberClaimsMixin"),
-            "rftoolsbase");
+            "rftoolsbase"),
+    /** Minecraft: sending a chunk again (a respawn near home) throws the player out when a mod looks around a jukebox in it. */
+    CHUNK_REFRESH_KICK("chunk_refresh_kick", "ChunkRefreshMixin"),
+    /** Tech Reborn: every running machine walks through all recipes of the game in every tick (1 to 3 ms each in a big pack). */
+    TECHREBORN_RECIPE_LOOKUP("techreborn_recipe_lookup", "RebornRecipeLookupMixin", "techreborn"),
+    /** QuarryPlus: a very large energy offer (Tech Reborn cables through a Tesseract) overflows and is answered with "-1 taken". */
+    QUARRYPLUS_ENERGY_OVERFLOW("quarryplus_energy_overflow", "QuarryEnergyInsertMixin", "quarryplus");
 
     private final String id;
     private final List<String> mixins;

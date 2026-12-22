@@ -15,7 +15,10 @@
     "VeinMinerKeyMixin",
     "RftoolsBuilderClaimsMixin",
     "RftoolsShieldClaimsMixin",
-    "RftoolsAbsorberClaimsMixin"
+    "RftoolsAbsorberClaimsMixin",
+    "ChunkRefreshMixin",
+    "RebornRecipeLookupMixin",
+    "QuarryEnergyInsertMixin"
   ],
   "client": [
     "LanguageFileGuardMixin",

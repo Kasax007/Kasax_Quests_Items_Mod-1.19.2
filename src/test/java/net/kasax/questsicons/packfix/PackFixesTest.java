@@ -28,7 +28,8 @@ class PackFixesTest {
     private static final String ALL_ON = "{\"pack_fixes\": {\"axolotl_legacy_variant\": true, \"decocraft_sink_loop\": true,"
             + " \"betterend_tree_fur\": true, \"farming_market_displays\": true, \"lang_skip_broken_files\": true,"
             + " \"ledger_fake_players\": true, \"ledger_container_close\": true, \"worldgen_read_warnings\": true,"
-            + " \"vein_miner_key\": true, \"missing_names\": true, \"rftools_claims\": true}}";
+            + " \"vein_miner_key\": true, \"missing_names\": true, \"rftools_claims\": true, \"chunk_refresh_kick\": true,"
+            + " \"techreborn_recipe_lookup\": true, \"quarryplus_energy_overflow\": true}}";
 
     @Test
     void everyFixIsOffUnlessThePackSwitchesItOn() {
@@ -82,7 +83,7 @@ class PackFixesTest {
         Path file = Path.of("pack_options.json");
         Set<String> mods = Set.of("mavapi", "farmingforblockheads", "betterend");
         assertEquals(EnumSet.of(PackFix.AXOLOTL_LEGACY_VARIANT, PackFix.BETTEREND_TREE_FUR, PackFix.LANG_SKIP_BROKEN_FILES,
-                        PackFix.WORLDGEN_READ_WARNINGS, PackFix.MISSING_NAMES),
+                        PackFix.WORLDGEN_READ_WARNINGS, PackFix.MISSING_NAMES, PackFix.CHUNK_REFRESH_KICK),
                 PackFixes.active(EnumSet.allOf(PackFix.class), mods::contains, file)); // the Market fix also needs nerb
         assertEquals(EnumSet.allOf(PackFix.class), PackFixes.active(EnumSet.allOf(PackFix.class), m -> true, file));
         // a fix for Minecraft itself needs no mod
@@ -95,6 +96,58 @@ class PackFixesTest {
         assertEquals(EnumSet.of(PackFix.LEDGER_CONTAINER_CLOSE),
                 PackFixes.active(EnumSet.of(PackFix.LEDGER_CONTAINER_CLOSE), Set.of("ledger")::contains, file));
         assertTrue(PackFixes.active(EnumSet.of(PackFix.LEDGER_CONTAINER_CLOSE), mods::contains, file).isEmpty());
+    }
+
+    @Test
+    void clearingAChunkSurvivesABlockEntityThatLooksAtItsNeighbours() {
+        // like Minecraft: a lookup takes a block entity out of the map once it has been told that it is removed
+        java.util.Map<Integer, String> map = new java.util.HashMap<>();
+        for (int i = 0; i < 40; i++) map.put(i, i == 20 ? "jukebox" : "chest " + i);
+        Set<String> removed = new HashSet<>();
+        List<String> told = new ArrayList<>();
+        java.util.function.Consumer<String> remove = one -> {
+            removed.add(one);
+            told.add(one);
+            if (one.equals("jukebox")) for (int i = 0; i < 40; i++) if (removed.contains(map.get(i))) map.remove(i);
+        };
+        java.util.Map<Integer, String> plain = new java.util.HashMap<>(map);
+        assertThrows(java.util.ConcurrentModificationException.class, () -> plain.values().forEach(one -> {
+            removed.add(one);
+            if (one.equals("jukebox")) plain.values().removeIf(removed::contains);
+        }), "what happens without the fix");
+        removed.clear();
+        BlockEntityClearing.removeAll(map.values(), removed::contains, remove);
+        assertEquals(40, told.size(), "every one is told once");
+        assertEquals(40, new HashSet<>(told).size());
+        // one that comes in while the others are told is told too
+        map.clear();
+        removed.clear();
+        told.clear();
+        map.put(1, "a");
+        map.put(2, "b");
+        BlockEntityClearing.removeAll(map.values(), removed::contains, one -> {
+            removed.add(one);
+            told.add(one);
+            if (one.equals("a")) map.put(3, "new");
+        });
+        assertTrue(told.contains("new"));
+        assertEquals(3, told.size());
+    }
+
+    @Test
+    void theRecipeLookupIsOnlyChangedWithTechReborn() {
+        Path file = Path.of("pack_options.json");
+        assertEquals(EnumSet.of(PackFix.TECHREBORN_RECIPE_LOOKUP),
+                PackFixes.active(EnumSet.of(PackFix.TECHREBORN_RECIPE_LOOKUP), Set.of("techreborn")::contains, file));
+        assertTrue(PackFixes.active(EnumSet.of(PackFix.TECHREBORN_RECIPE_LOOKUP), Set.of("energizedpower")::contains, file).isEmpty());
+    }
+
+    @Test
+    void theQuarryIsOnlyChangedWithQuarryPlus() {
+        Path file = Path.of("pack_options.json");
+        assertEquals(EnumSet.of(PackFix.QUARRYPLUS_ENERGY_OVERFLOW),
+                PackFixes.active(EnumSet.of(PackFix.QUARRYPLUS_ENERGY_OVERFLOW), Set.of("quarryplus")::contains, file));
+        assertTrue(PackFixes.active(EnumSet.of(PackFix.QUARRYPLUS_ENERGY_OVERFLOW), Set.of("tesseract")::contains, file).isEmpty());
     }
 
     @Test
