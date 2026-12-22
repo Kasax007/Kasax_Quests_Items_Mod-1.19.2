@@ -28,7 +28,7 @@ class PackFixesTest {
     private static final String ALL_ON = "{\"pack_fixes\": {\"axolotl_legacy_variant\": true, \"decocraft_sink_loop\": true,"
             + " \"betterend_tree_fur\": true, \"farming_market_displays\": true, \"lang_skip_broken_files\": true,"
             + " \"ledger_fake_players\": true, \"ledger_container_close\": true, \"worldgen_read_warnings\": true,"
-            + " \"vein_miner_key\": true, \"missing_names\": true}}";
+            + " \"vein_miner_key\": true, \"missing_names\": true, \"rftools_claims\": true}}";
 
     @Test
     void everyFixIsOffUnlessThePackSwitchesItOn() {
@@ -236,6 +236,32 @@ class PackFixesTest {
         assertNull(LedgerPlayers.take(machine));
     }
 
+    /** Stands in for an RFTools machine: only the method the fix asks for. */
+    public static class Machine {
+        private final UUID owner;
+
+        Machine(UUID owner) {
+            this.owner = owner;
+        }
+
+        public UUID getOwnerUUID() {
+            return owner;
+        }
+    }
+
+    @Test
+    void anRftoolsMachineActsForItsOwner() {
+        UUID owner = UUID.fromString("00000000-0000-0000-0000-00000000000c");
+        assertEquals(owner, RftoolsClaims.owner(new Machine(owner)));
+        assertEquals(RftoolsClaims.nobody(), RftoolsClaims.owner(new Machine(null)), "placed by a command: nobody's machine");
+        assertEquals(RftoolsClaims.nobody(), RftoolsClaims.owner("not a machine"));
+        Path file = Path.of("pack_options.json");
+        assertEquals(EnumSet.of(PackFix.RFTOOLS_CLAIMS),
+                PackFixes.active(EnumSet.of(PackFix.RFTOOLS_CLAIMS), Set.of("rftoolsbase", "rftoolsbuilder")::contains, file));
+        assertTrue(PackFixes.active(EnumSet.of(PackFix.RFTOOLS_CLAIMS), Set.of("openpartiesandclaims")::contains, file).isEmpty());
+        assertEquals(3, PackFix.RFTOOLS_CLAIMS.mixins().size());
+    }
+
     @Test
     void everyMixinOfTheConfigBelongsToOneFix() throws Exception {
         JsonElement config;
@@ -244,16 +270,21 @@ class PackFixesTest {
             config = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         }
         assertEquals("net.kasax.questsicons.packfix.PackFixesPlugin", config.getAsJsonObject().get("plugin").getAsString());
-        Set<PackFix> seen = new HashSet<>();
+        Set<String> seen = new HashSet<>();
         List<JsonElement> mixins = new ArrayList<>();
         config.getAsJsonObject().getAsJsonArray("mixins").forEach(mixins::add);
         config.getAsJsonObject().getAsJsonArray("client").forEach(mixins::add);
         for (JsonElement mixin : mixins) {
             PackFix fix = PackFix.byMixin("net.kasax.questsicons.packfix.mixin." + mixin.getAsString());
             assertNotNull(fix, mixin.getAsString());
-            assertTrue(seen.add(fix), "two mixins for " + fix.id());
+            assertTrue(seen.add(mixin.getAsString()), "listed twice: " + mixin.getAsString());
         }
-        assertEquals(EnumSet.allOf(PackFix.class), seen);
+        Set<String> all = new HashSet<>();
+        for (PackFix fix : PackFix.values()) {
+            assertTrue(!fix.mixins().isEmpty(), fix.id());
+            for (String mixin : fix.mixins()) assertTrue(all.add(mixin), "two fixes use " + mixin);
+        }
+        assertEquals(all, seen);
         assertNull(PackFix.byMixin("net.kasax.questsicons.packfix.mixin.Unknown"));
         for (PackFix fix : PackFix.values()) {
             assertEquals(fix, PackFix.byId(fix.id()));

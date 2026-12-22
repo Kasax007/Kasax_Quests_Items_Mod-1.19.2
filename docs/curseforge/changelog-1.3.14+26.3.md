@@ -28,6 +28,14 @@ them.
   `"missing_names": {"item.some_mod.some_item": "Some Item"}`
 - A name is only filled in where there is none, so the mod's own text and every resource pack win.
 
+### Pack fix: RFTools machines respect claims
+
+- **For pack makers:** new switch `rftools_claims` in `"pack_fixes"`, only with RFTools. The RFTools Builder asked claim
+  mods before it dug a block, but not before it placed one, so it could build in other players' claims.
+- Blocks, liquids, copied and moved blocks, preview blocks and shields now leave out every place where the owner of the
+  machine may not build, and the Block and Fluid Absorber stop there. Works with every claim mod that listens to Fabric's
+  block break event; tested with Open Parties and Claims. Needed on the server only.
+
 ### Fix
 
 - Chapter map: a tall chapter no longer opens with its top row of quests under the chapter's title.

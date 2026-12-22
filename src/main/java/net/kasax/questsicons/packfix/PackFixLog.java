@@ -109,4 +109,25 @@ public final class PackFixLog {
         PackFixes.LOGGER.info("Pack fix farming_market_displays: kept {} Market offers ({} recipes) that Not Enough Recipe Book leaves out",
                 displays, recipes);
     }
+
+    private static final AtomicInteger RFTOOLS_CLAIMED = new AtomicInteger();
+    private static final AtomicInteger RFTOOLS_OWNER = new AtomicInteger();
+
+    /** rftools_claims: a machine left out a block because its owner may not build there. */
+    public static void rftoolsClaimed(BlockPos machine, BlockPos pos) {
+        int n = RFTOOLS_CLAIMED.incrementAndGet();
+        if (n <= LOGGED) {
+            PackFixes.LOGGER.info("Pack fix rftools_claims: an RFTools machine at {} left out the block at {} (its owner may not build "
+                    + "there){}", machine == null ? "?" : machine.toShortString(), pos.toShortString(),
+                    n == LOGGED ? " (further cases are not logged)" : "");
+        }
+    }
+
+    /** rftools_claims: the machine does not tell its owner; it then counts as nobody's machine (logged once). */
+    public static void rftoolsOwnerUnknown(Throwable e) {
+        if (RFTOOLS_OWNER.incrementAndGet() == 1) {
+            PackFixes.LOGGER.warn("Pack fix rftools_claims: could not read the owner of an RFTools machine ({}); it may only "
+                    + "change blocks where everybody may", String.valueOf(e));
+        }
+    }
 }

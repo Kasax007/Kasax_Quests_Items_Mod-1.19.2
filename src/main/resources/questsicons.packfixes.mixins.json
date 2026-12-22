@@ -12,7 +12,10 @@
     "LedgerFakePlayerMixin",
     "LedgerContainerCloseMixin",
     "WorldgenReadWarningsMixin",
-    "VeinMinerKeyMixin"
+    "VeinMinerKeyMixin",
+    "RftoolsBuilderClaimsMixin",
+    "RftoolsShieldClaimsMixin",
+    "RftoolsAbsorberClaimsMixin"
   ],
   "client": [
     "LanguageFileGuardMixin",

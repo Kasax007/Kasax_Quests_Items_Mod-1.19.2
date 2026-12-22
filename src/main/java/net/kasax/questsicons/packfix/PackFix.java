@@ -29,15 +29,22 @@ public enum PackFix {
     /** Profet's Veinminer only starts a vein while the player sneaks: gives it a key of its own in the Controls. */
     VEIN_MINER_KEY("vein_miner_key", "VeinMinerKeyMixin", "veinminer"),
     /** Items and blocks whose mod forgot their name show a raw key: the pack writes the names into {@code "missing_names"}. */
-    MISSING_NAMES("missing_names", "MissingNamesMixin");
+    MISSING_NAMES("missing_names", "MissingNamesMixin"),
+    /** RFTools: the Builder and the Shield Projector place blocks in other players' claims, the absorbers take blocks there. */
+    RFTOOLS_CLAIMS("rftools_claims", List.of("RftoolsBuilderClaimsMixin", "RftoolsShieldClaimsMixin", "RftoolsAbsorberClaimsMixin"),
+            "rftoolsbase");
 
     private final String id;
-    private final String mixin;
+    private final List<String> mixins;
     private final List<String> mods;
 
     PackFix(String id, String mixin, String... mods) {
+        this(id, List.of(mixin), mods);
+    }
+
+    PackFix(String id, List<String> mixins, String... mods) {
         this.id = id;
-        this.mixin = mixin;
+        this.mixins = mixins;
         this.mods = List.of(mods);
     }
 
@@ -46,9 +53,9 @@ public enum PackFix {
         return id;
     }
 
-    /** Simple name of the mixin class in {@code net.kasax.questsicons.packfix.mixin}. */
-    public String mixin() {
-        return mixin;
+    /** Simple names of the fix's mixin classes in {@code net.kasax.questsicons.packfix.mixin}. */
+    public List<String> mixins() {
+        return mixins;
     }
 
     /** Mod ids that must all be installed for the fix to be applied. */
@@ -67,7 +74,7 @@ public enum PackFix {
     public static PackFix byMixin(String mixinClassName) {
         String simple = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
         for (PackFix fix : values()) {
-            if (fix.mixin.equals(simple)) return fix;
+            if (fix.mixins.contains(simple)) return fix;
         }
         return null;
     }
