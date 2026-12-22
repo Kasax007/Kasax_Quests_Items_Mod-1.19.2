@@ -27,7 +27,9 @@ public enum PackFix {
     /** Minecraft: every read of a structure outside the chunks it may change is logged (The Graveyard: 1.4 million lines a day). */
     WORLDGEN_READ_WARNINGS("worldgen_read_warnings", "WorldgenReadWarningsMixin"),
     /** Profet's Veinminer only starts a vein while the player sneaks: gives it a key of its own in the Controls. */
-    VEIN_MINER_KEY("vein_miner_key", "VeinMinerKeyMixin", "veinminer");
+    VEIN_MINER_KEY("vein_miner_key", "VeinMinerKeyMixin", "veinminer"),
+    /** Items and blocks whose mod forgot their name show a raw key: the pack writes the names into {@code "missing_names"}. */
+    MISSING_NAMES("missing_names", "MissingNamesMixin");
 
     private final String id;
     private final String mixin;

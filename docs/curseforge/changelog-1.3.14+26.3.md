@@ -1,6 +1,7 @@
 ## Quest Icons 1.3.14 (Minecraft 26.3)
 
-Recipes and building plans inside quest texts, and a key of its own for vein mining.
+Recipes and building plans inside quest texts, a key of its own for vein mining, and names for items whose mod forgot
+them.
 
 ### Item grids in quest texts
 
@@ -19,5 +20,12 @@ Recipes and building plans inside quest texts, and a key of its own for vein min
   mine an ore and the whole vein comes out. Players can bind any other key.
 - Sneaking still works as before, and `/veinminer` still switches vein mining off and on for each player.
 - Needed on the server and in the client. Without it in the client, sneaking works as always.
+
+### Pack fix: names a mod forgot
+
+- **For pack makers:** some items show a raw key such as `item.some_mod.some_item` instead of a name, because their mod
+  forgot the text. New switch `missing_names` in `"pack_fixes"`, and next to `"pack_fixes"` the names:
+  `"missing_names": {"item.some_mod.some_item": "Some Item"}`
+- A name is only filled in where there is none, so the mod's own text and every resource pack win.
 
 Quest books and worlds from 1.3.0 to 1.3.13 load as they are.

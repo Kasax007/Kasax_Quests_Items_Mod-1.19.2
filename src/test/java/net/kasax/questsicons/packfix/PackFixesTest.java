@@ -28,7 +28,7 @@ class PackFixesTest {
     private static final String ALL_ON = "{\"pack_fixes\": {\"axolotl_legacy_variant\": true, \"decocraft_sink_loop\": true,"
             + " \"betterend_tree_fur\": true, \"farming_market_displays\": true, \"lang_skip_broken_files\": true,"
             + " \"ledger_fake_players\": true, \"ledger_container_close\": true, \"worldgen_read_warnings\": true,"
-            + " \"vein_miner_key\": true}}";
+            + " \"vein_miner_key\": true, \"missing_names\": true}}";
 
     @Test
     void everyFixIsOffUnlessThePackSwitchesItOn() {
@@ -51,6 +51,19 @@ class PackFixesTest {
     }
 
     @Test
+    void missingNamesAreOnlyFilledInWhereATextIsMissing() {
+        java.util.Map<String, String> names = MissingNames.parse("{\"missing_names\": {\"_comment\": \"x\", \"item.a.b\": \"Frame\","
+                + " \"item.a.c\": \"Tool\", \"item.a.d\": 1, \"item.a.e\": null, \"item.a.f\": \" \"}}");
+        assertEquals(java.util.Map.of("item.a.b", "Frame", "item.a.c", "Tool"), names);
+        java.util.Map<String, String> texts = new java.util.HashMap<>(java.util.Map.of("item.a.c", "Werkzeug", "block.a.b", "Rahmen"));
+        assertEquals(1, MissingNames.fill(names, texts));
+        assertEquals(java.util.Map.of("item.a.b", "Frame", "item.a.c", "Werkzeug", "block.a.b", "Rahmen"), texts);
+        assertEquals(0, MissingNames.fill(names, texts));
+        assertTrue(MissingNames.parse("{}").isEmpty());
+        assertTrue(MissingNames.parse("{\"missing_names\": [\"item.a.b\"]}").isEmpty());
+    }
+
+    @Test
     void aBrokenOrMissingFileSwitchesNothingOn() throws Exception {
         assertThrows(JsonParseException.class, () -> PackFixes.parse("{ not json"));
         assertThrows(IllegalStateException.class, () -> PackFixes.parse("[1, 2]"));
@@ -69,7 +82,7 @@ class PackFixesTest {
         Path file = Path.of("pack_options.json");
         Set<String> mods = Set.of("mavapi", "farmingforblockheads", "betterend");
         assertEquals(EnumSet.of(PackFix.AXOLOTL_LEGACY_VARIANT, PackFix.BETTEREND_TREE_FUR, PackFix.LANG_SKIP_BROKEN_FILES,
-                        PackFix.WORLDGEN_READ_WARNINGS),
+                        PackFix.WORLDGEN_READ_WARNINGS, PackFix.MISSING_NAMES),
                 PackFixes.active(EnumSet.allOf(PackFix.class), mods::contains, file)); // the Market fix also needs nerb
         assertEquals(EnumSet.allOf(PackFix.class), PackFixes.active(EnumSet.allOf(PackFix.class), m -> true, file));
         // a fix for Minecraft itself needs no mod

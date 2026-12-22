@@ -23,6 +23,7 @@ public class PackFixesPlugin implements IMixinConfigPlugin {
         Path file = loader.getConfigDir().resolve("questsicons").resolve("pack_options.json");
         active = PackFixes.active(PackFixes.load(file), loader::isModLoaded, file);
         PackFixes.setInForce(active);
+        if (active.contains(PackFix.MISSING_NAMES)) MissingNames.load(file);
     }
 
     @Override

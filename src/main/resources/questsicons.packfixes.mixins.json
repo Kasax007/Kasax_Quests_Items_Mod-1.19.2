@@ -15,7 +15,8 @@
     "VeinMinerKeyMixin"
   ],
   "client": [
-    "LanguageFileGuardMixin"
+    "LanguageFileGuardMixin",
+    "MissingNamesMixin"
   ],
   "injectors": {
     "defaultRequire": 0
