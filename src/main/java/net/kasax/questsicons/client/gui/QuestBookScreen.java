@@ -285,14 +285,20 @@ public class QuestBookScreen extends Screen {
                 minY = Math.min(minY, q.y);
                 maxY = Math.max(maxY, q.y);
             }
+            int head = headingHeight(c); // the first row of quests starts below the chapter's title and subtitle
             int mapW = width - SIDEBAR;
-            int mapH = height - TOP;
+            int mapH = height - TOP - head;
             double spanX = (maxX - minX + 2) * GRID;
             double spanY = (maxY - minY + 2) * GRID;
             zoom = (float) Mth.clamp(Math.min(mapW / spanX, mapH / spanY), 0.5, 1.4);
             panX = (float) (-(minX + maxX) / 2 * GRID * zoom);
-            panY = (float) (-(minY + maxY) / 2 * GRID * zoom);
+            panY = (float) (-(minY + maxY) / 2 * GRID * zoom) + head / 2f;
         }
+    }
+
+    /** Height of the title and the subtitle lines at the top of the map. */
+    private static int headingHeight(Chapter c) {
+        return 6 + 11 + 10 * c.subtitle.size();
     }
 
     // ------------------------------------------------------------------------------- coordinates

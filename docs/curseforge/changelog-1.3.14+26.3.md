@@ -28,4 +28,8 @@ them.
   `"missing_names": {"item.some_mod.some_item": "Some Item"}`
 - A name is only filled in where there is none, so the mod's own text and every resource pack win.
 
+### Fix
+
+- Chapter map: a tall chapter no longer opens with its top row of quests under the chapter's title.
+
 Quest books and worlds from 1.3.0 to 1.3.13 load as they are.
