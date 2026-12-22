@@ -11,7 +11,8 @@
     "MarketDisplaysMixin",
     "LedgerFakePlayerMixin",
     "LedgerContainerCloseMixin",
-    "WorldgenReadWarningsMixin"
+    "WorldgenReadWarningsMixin",
+    "VeinMinerKeyMixin"
   ],
   "client": [
     "LanguageFileGuardMixin"

@@ -10,6 +10,7 @@ import net.kasax.questsicons.QuestsIcons;
 import net.kasax.questsicons.compat.UpgradedIronChests;
 import net.kasax.questsicons.item.ModItems;
 import net.kasax.questsicons.net.QuestNet;
+import net.kasax.questsicons.packfix.VeinMinerKey;
 import net.kasax.questsicons.progress.QuestSavedData;
 import net.kasax.questsicons.progress.TeamData;
 import net.kasax.questsicons.quest.Chapter;
@@ -66,7 +67,10 @@ public final class QuestServer {
     public static void init() {
         ServerLifecycleEvents.SERVER_STARTING.register(s -> PackOptions.reload());
         ServerLifecycleEvents.SERVER_STARTED.register(s -> instance = new QuestServer(s));
-        ServerLifecycleEvents.SERVER_STOPPED.register(s -> instance = null);
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+            instance = null;
+            VeinMinerKey.reset();
+        });
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((s, rm, ok) -> {
             if (instance != null) instance.bookChanged(false);
         });
@@ -83,6 +87,9 @@ public final class QuestServer {
         ServerPlayNetworking.registerGlobalReceiver(QuestNet.Action.TYPE, (payload, ctx) -> {
             if (instance != null) instance.onAction(ctx.player(), payload);
         });
+        ServerPlayNetworking.registerGlobalReceiver(QuestNet.VeinKey.TYPE,
+                (payload, ctx) -> VeinMinerKey.set(ctx.player().getUUID(), payload.down()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, s) -> VeinMinerKey.set(handler.player.getUUID(), false));
         ServerPlayNetworking.registerGlobalReceiver(QuestNet.Edit.TYPE, (payload, ctx) -> {
             if (instance != null) QuestEditor.apply(instance, ctx.player(), payload.op());
         });

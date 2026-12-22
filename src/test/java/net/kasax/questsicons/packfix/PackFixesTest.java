@@ -27,7 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PackFixesTest {
     private static final String ALL_ON = "{\"pack_fixes\": {\"axolotl_legacy_variant\": true, \"decocraft_sink_loop\": true,"
             + " \"betterend_tree_fur\": true, \"farming_market_displays\": true, \"lang_skip_broken_files\": true,"
-            + " \"ledger_fake_players\": true, \"ledger_container_close\": true, \"worldgen_read_warnings\": true}}";
+            + " \"ledger_fake_players\": true, \"ledger_container_close\": true, \"worldgen_read_warnings\": true,"
+            + " \"vein_miner_key\": true}}";
 
     @Test
     void everyFixIsOffUnlessThePackSwitchesItOn() {
@@ -81,6 +82,39 @@ class PackFixesTest {
         assertEquals(EnumSet.of(PackFix.LEDGER_CONTAINER_CLOSE),
                 PackFixes.active(EnumSet.of(PackFix.LEDGER_CONTAINER_CLOSE), Set.of("ledger")::contains, file));
         assertTrue(PackFixes.active(EnumSet.of(PackFix.LEDGER_CONTAINER_CLOSE), mods::contains, file).isEmpty());
+    }
+
+    @Test
+    void theVeinMinerKeyIsOnlyThereWithTheVeinMiner() {
+        Path file = Path.of("pack_options.json");
+        assertEquals(EnumSet.of(PackFix.VEIN_MINER_KEY),
+                PackFixes.active(EnumSet.of(PackFix.VEIN_MINER_KEY), Set.of("veinminer")::contains, file));
+        assertTrue(PackFixes.active(EnumSet.of(PackFix.VEIN_MINER_KEY), Set.of("fallingtree")::contains, file).isEmpty());
+        assertTrue(!PackFixes.isInForce(PackFix.VEIN_MINER_KEY), "off until the mixin plugin has read the pack's switches");
+        PackFixes.setInForce(EnumSet.of(PackFix.VEIN_MINER_KEY));
+        assertTrue(PackFixes.isInForce(PackFix.VEIN_MINER_KEY));
+        assertTrue(!PackFixes.isInForce(PackFix.LEDGER_FAKE_PLAYERS));
+        PackFixes.setInForce(EnumSet.noneOf(PackFix.class));
+    }
+
+    @Test
+    void aVeinStartsWhileSneakingOrWhileTheKeyIsHeld() {
+        UUID a = UUID.fromString("00000000-0000-0000-0000-00000000000a");
+        UUID b = UUID.fromString("00000000-0000-0000-0000-00000000000b");
+        VeinMinerKey.reset();
+        assertTrue(VeinMinerKey.starts(true, a), "sneaking works as before");
+        assertTrue(!VeinMinerKey.starts(false, a));
+        VeinMinerKey.set(a, true);
+        VeinMinerKey.set(a, true); // told twice
+        assertTrue(VeinMinerKey.starts(false, a));
+        assertTrue(!VeinMinerKey.starts(false, b), "only for the player who holds it");
+        VeinMinerKey.set(a, false);
+        assertTrue(!VeinMinerKey.starts(false, a));
+        VeinMinerKey.set(b, false); // released without a press (left the server)
+        assertTrue(!VeinMinerKey.starts(false, b));
+        VeinMinerKey.set(b, true);
+        VeinMinerKey.reset();
+        assertTrue(!VeinMinerKey.starts(false, b));
     }
 
     /** A key whose hash follows a value that changes in place, like an item component changed after Ledger noted it. */

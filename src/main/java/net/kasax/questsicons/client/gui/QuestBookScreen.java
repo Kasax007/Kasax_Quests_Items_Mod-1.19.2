@@ -12,6 +12,7 @@ import net.kasax.questsicons.net.QuestNet;
 import net.kasax.questsicons.quest.Chapter;
 import net.kasax.questsicons.quest.ChapterGroup;
 import net.kasax.questsicons.quest.ChapterImage;
+import net.kasax.questsicons.quest.ItemGrid;
 import net.kasax.questsicons.quest.ItemSpec;
 import net.kasax.questsicons.quest.ProgressView;
 import net.kasax.questsicons.quest.Quest;
@@ -198,6 +199,7 @@ public class QuestBookScreen extends Screen {
     protected void init() {
         openedAt = System.currentTimeMillis();
         TEXTURES.clear();   // resource packs may have changed
+        GRIDS.clear();
         SIDEBAR = Mth.clamp(width / 5, 150, 200);
         if (book() == null) return;
         // Back from a form or picker: the book may have been replaced by a sync in the meantime.
@@ -561,6 +563,9 @@ public class QuestBookScreen extends Screen {
     }
 
     private static final java.util.Map<Identifier, Boolean> TEXTURES = new java.util.HashMap<>();
+    /** The item grids of the quest texts that were drawn; empty for a line that is none. */
+    private static final java.util.Map<String, java.util.Optional<ItemGrid>> GRIDS = new java.util.HashMap<>();
+    private static final int GRID_SLOT = 19;
 
     /** Missing pictures are left out instead of drawn as the purple and black "missing texture". */
     private static boolean textureExists(Identifier tex) {
@@ -867,6 +872,10 @@ public class QuestBookScreen extends Screen {
                 y = drawInlineImage(g, line, px + 10, y, textW);
                 continue;
             }
+            if (line.startsWith(ItemGrid.PREFIX)) {
+                y = drawItemGrid(g, line, px + 10, y, textW);
+                continue;
+            }
             if (line.isEmpty()) {
                 y += 6;
                 continue;
@@ -1055,6 +1064,46 @@ public class QuestBookScreen extends Screen {
         } catch (Exception ignored) {
         }
         return y + h + 4;
+    }
+
+    /** A recipe or a building plan inside the text ({@link ItemGrid}); every item shows its name under the mouse. */
+    private int drawItemGrid(GuiGraphicsExtractor g, String line, int x, int y, int maxW) {
+        ItemGrid grid = GRIDS.computeIfAbsent(line, l -> java.util.Optional.ofNullable(ItemGrid.parse(l))).orElse(null);
+        if (grid == null) return y;
+        int gridW = grid.columns() * GRID_SLOT;
+        int gridH = grid.rows().size() * GRID_SLOT;
+        int w = gridW + (grid.result() == null ? 0 : 24 + GRID_SLOT);
+        int left = switch (grid.align()) {
+            case "left" -> x;
+            case "right" -> x + maxW - w;
+            default -> x + (maxW - w) / 2;
+        };
+        for (int row = 0; row < grid.rows().size(); row++) {
+            for (int col = 0; col < grid.rows().get(row).length(); col++) {
+                gridSlot(g, grid.at(col, row), 1, left + col * GRID_SLOT, y + 2 + row * GRID_SLOT);
+            }
+        }
+        if (grid.result() != null) {
+            int mid = y + 2 + gridH / 2;
+            g.text(font, "→", left + gridW + (24 - font.width("→")) / 2, mid - 4, ACCENT, false);
+            gridSlot(g, grid.result(), grid.count(), left + gridW + 24, mid - GRID_SLOT / 2);
+        }
+        return y + gridH + 8;
+    }
+
+    private void gridSlot(GuiGraphicsExtractor g, @Nullable ItemSpec spec, int count, int x, int y) {
+        g.fill(x, y, x + GRID_SLOT - 1, y + GRID_SLOT - 1, spec == null ? 0x14FFFFFF : 0x38FFFFFF);
+        if (spec == null) return;
+        ItemStack stack = spec.stack(reg());
+        if (spec.cycles()) {
+            List<ItemStack> all = spec.tagItems();
+            stack = all.get((int) ((System.currentTimeMillis() / 1000) % all.size()));
+        }
+        if (count > 1) stack = stack.copyWithCount(count);
+        g.fakeItem(stack, x + 1, y + 1);
+        if (count > 1) g.itemDecorations(font, stack, x + 1, y + 1);
+        zone(x, y, GRID_SLOT - 1, GRID_SLOT - 1, () -> {
+        }, stack.getHoverName());
     }
 
     private void drawChoice(GuiGraphicsExtractor g, int mouseX, int mouseY) {

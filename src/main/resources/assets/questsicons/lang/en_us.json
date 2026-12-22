@@ -54,6 +54,8 @@
   "item.questsicons.quest_reward.tooltip": "Right-click up to 5 times for a random item",
   "key.questsicons.open_book": "Open Quest Book",
   "key.category.questsicons.main": "Quest Book",
+  "key.questsicons.vein_miner": "Mine the Whole Vein (Hold)",
+  "key.category.questsicons.vein_miner": "Vein Miner",
   "questsicons.gui.title": "Quest Book",
   "questsicons.gui.no_book": "The quest book has not arrived from the server yet.",
   "questsicons.gui.open_book": "Quest Book",

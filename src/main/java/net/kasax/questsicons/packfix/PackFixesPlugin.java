@@ -22,6 +22,7 @@ public class PackFixesPlugin implements IMixinConfigPlugin {
         FabricLoader loader = FabricLoader.getInstance();
         Path file = loader.getConfigDir().resolve("questsicons").resolve("pack_options.json");
         active = PackFixes.active(PackFixes.load(file), loader::isModLoaded, file);
+        PackFixes.setInForce(active);
     }
 
     @Override

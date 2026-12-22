@@ -147,8 +147,8 @@ public abstract class QuestObject {
                     i = end;
                     continue;
                 }
-                if (inner.startsWith("image:") || inner.startsWith("@pagebreak")) {
-                    i = end;   // pictures are drawn on their own line; FTB's page breaks have no counterpart
+                if (inner.startsWith("image:") || inner.startsWith("grid:") || inner.startsWith("@pagebreak")) {
+                    i = end;   // pictures and item grids are drawn on their own line; FTB's page breaks have no counterpart
                     continue;
                 }
                 if (inner.startsWith("open_url:")) {

@@ -65,6 +65,7 @@ public final class ClientQuests {
         loadPins();
         ClientSettings.load();
         EditorData.init();
+        VeinMinerKeyClient.init();
         ClientPlayNetworking.registerGlobalReceiver(QuestNet.BookSync.TYPE, (payload, ctx) -> {
             try {
                 QuestBook b = QuestBook.readAll(QuestNet.decompress(payload.data()));

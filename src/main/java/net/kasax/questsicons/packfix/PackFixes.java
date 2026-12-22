@@ -36,6 +36,8 @@ import java.util.function.Predicate;
 public final class PackFixes {
     static final Logger LOGGER = LoggerFactory.getLogger("questsicons");
     static final String KEY = "pack_fixes";
+    /** The fixes in force in this game, set once by the mixin plugin. */
+    private static volatile Set<PackFix> inForce = Set.of();
 
     private PackFixes() {
     }
@@ -97,6 +99,15 @@ public final class PackFixes {
         }
         LOGGER.info("Pack fixes switched on in {}: {}", file, String.join(", ", report));
         return active;
+    }
+
+    static void setInForce(Set<PackFix> fixes) {
+        inForce = Set.copyOf(fixes);
+    }
+
+    /** True when the pack switched the fix on and the mods it fixes are installed (known from the start of the game). */
+    public static boolean isInForce(PackFix fix) {
+        return inForce.contains(fix);
     }
 
     static String known() {

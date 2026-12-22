@@ -97,6 +97,18 @@ public final class QuestNet {
         }
     }
 
+    /** Client -> server: the vein miner key was pressed or released (pack fix vein_miner_key). */
+    public record VeinKey(boolean down) implements CustomPacketPayload {
+        public static final Type<VeinKey> TYPE = new Type<>(rl("vein_key"));
+        public static final StreamCodec<FriendlyByteBuf, VeinKey> CODEC =
+                StreamCodec.composite(ByteBufCodecs.BOOL, VeinKey::down, VeinKey::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     /** Client -> server: an editor operation (needs operator rights). */
     public record Edit(CompoundTag op) implements CustomPacketPayload {
         public static final Type<Edit> TYPE = new Type<>(rl("edit"));
@@ -126,6 +138,7 @@ public final class QuestNet {
         PayloadTypeRegistry.clientboundPlay().register(TeamSync.TYPE, TeamSync.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Notify.TYPE, Notify.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Action.TYPE, Action.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(VeinKey.TYPE, VeinKey.CODEC);
         // Edits carry whole chapters (paste, undo of a big chapter): allowed to be large, too.
         PayloadTypeRegistry.serverboundPlay().registerLarge(Edit.TYPE, Edit.CODEC, 8 * 1024 * 1024);
         PayloadTypeRegistry.clientboundPlay().registerLarge(EditorLists.TYPE, EditorLists.CODEC, 8 * 1024 * 1024);
