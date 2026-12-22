@@ -33,8 +33,9 @@ them.
 - **For pack makers:** new switch `rftools_claims` in `"pack_fixes"`, only with RFTools. The RFTools Builder asked claim
   mods before it dug a block, but not before it placed one, so it could build in other players' claims.
 - Blocks, liquids, copied and moved blocks, preview blocks and shields now leave out every place where the owner of the
-  machine may not build, and the Block and Fluid Absorber stop there. Works with every claim mod that listens to Fabric's
-  block break event; tested with Open Parties and Claims. Needed on the server only.
+  machine may not build, and the Block and Fluid Absorber stop there. In your own claim your machines work as before.
+  Works with every claim mod that listens to Fabric's block break event; tested with Open Parties and Claims. Needed on
+  the server only.
 
 ### Fix
 
