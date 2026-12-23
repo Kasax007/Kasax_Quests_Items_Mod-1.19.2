@@ -79,11 +79,11 @@ public final class DefaultServerRunner {
             String what;
             if (DefaultServers.plan(e, listed) == DefaultServers.Action.ALREADY_LISTED) {
                 ServerData have = null;
-                for (int i = 0; i < list.size() && have == null; i++) if (DefaultServers.sameAddress(list.get(i).ip, e.address())) have = list.get(i);
+                for (int i = 0; i < list.size() && have == null; i++) if (list.get(i).ip != null && e.isAt(list.get(i).ip)) have = list.get(i);
                 what = "already listed as '" + have.name + "' (" + have.ip + "), left as it is";
             } else {
                 ServerData shown = null;
-                for (String spelling : DefaultServers.spellings(e.address())) {
+                for (String spelling : DefaultServers.spellings(e)) {
                     shown = list.unhide(spelling);
                     if (shown != null) break;
                 }

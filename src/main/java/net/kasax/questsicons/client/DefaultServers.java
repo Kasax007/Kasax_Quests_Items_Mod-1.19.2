@@ -29,11 +29,12 @@ import java.util.regex.Pattern;
  * ]
  * </pre>
  *
- * Optional: {@code "position": "top"} (the default) or {@code "bottom"}. At the start of the game each entry that has
- * not run in this game folder runs once:
+ * Optional: {@code "position": "top"} (the default) or {@code "bottom"}, and {@code "other_addresses": [...]}, further
+ * addresses of the same server (a host name next to the number, for example), so that a player who has it under one of
+ * those does not get it twice. At the start of the game each entry that has not run in this game folder runs once:
  * <ul>
- *   <li>if the list already has a server with this address (with or without the default port 25565), nothing
- *       changes: the player keeps their entry and its name;</li>
+ *   <li>if the list already has a server with this address or one of the other addresses (with or without the default
+ *       port 25565), nothing changes: the player keeps their entry and its name;</li>
  *   <li>if the player once joined the address with Direct Connect (a hidden entry in servers.dat), that entry is
  *       shown, with the pack's name, as the game itself does when a player adds such a server;</li>
  *   <li>otherwise the server is added at the top (or the bottom) of the list. The player's servers keep their
@@ -55,7 +56,22 @@ public final class DefaultServers {
     private DefaultServers() {
     }
 
-    public record Entry(String id, String name, String address, boolean top) {
+    /** @param others further addresses of the same server */
+    public record Entry(String id, String name, String address, boolean top, List<String> others) {
+        public Entry {
+            others = List.copyOf(others);
+        }
+
+        public Entry(String id, String name, String address, boolean top) {
+            this(id, name, address, top, List.of());
+        }
+
+        /** Whether {@code listed} is this server: its address or one of its other addresses. */
+        public boolean isAt(String listed) {
+            if (sameAddress(listed, address)) return true;
+            for (String o : others) if (sameAddress(listed, o)) return true;
+            return false;
+        }
     }
 
     /** What an entry does in one game folder. */
@@ -115,7 +131,21 @@ public final class DefaultServers {
         }
         String position = o.has("position") ? text(o, "position") : "top";
         if (!"top".equals(position) && !"bottom".equals(position)) throw new IllegalArgumentException("\"position\" must be \"top\" or \"bottom\"");
-        return new Entry(id, name.strip(), address, "top".equals(position));
+        return new Entry(id, name.strip(), address, "top".equals(position), others(o));
+    }
+
+    private static List<String> others(JsonObject o) {
+        JsonElement list = o.get("other_addresses");
+        if (list == null) return List.of();
+        String problem = "\"other_addresses\" must be a list of server addresses";
+        if (!list.isJsonArray()) throw new IllegalArgumentException(problem);
+        List<String> out = new ArrayList<>();
+        for (JsonElement e : list.getAsJsonArray()) {
+            String a = e.isJsonPrimitive() && e.getAsJsonPrimitive().isString() ? e.getAsString() : null;
+            if (a == null || !ADDRESS.matcher(a).matches()) throw new IllegalArgumentException(problem);
+            out.add(a);
+        }
+        return out;
     }
 
     private static String text(JsonObject o, String name) {
@@ -153,9 +183,16 @@ public final class DefaultServers {
         return List.copyOf(out);
     }
 
+    /** Every spelling under which a hidden Direct Connect entry of this server can be stored, its own address first. */
+    public static List<String> spellings(Entry e) {
+        Set<String> out = new LinkedHashSet<>(spellings(e.address()));
+        for (String o : e.others()) out.addAll(spellings(o));
+        return List.copyOf(out);
+    }
+
     /** What {@code e} does, given the addresses of the servers in the list the player sees. */
     public static Action plan(Entry e, List<String> listed) {
-        for (String a : listed) if (a != null && sameAddress(a, e.address())) return Action.ALREADY_LISTED;
+        for (String a : listed) if (a != null && e.isAt(a)) return Action.ALREADY_LISTED;
         return Action.ADD;
     }
 

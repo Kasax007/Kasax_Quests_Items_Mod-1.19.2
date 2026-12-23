@@ -144,7 +144,9 @@ public class Selftest implements FabricClientGameTest {
                 {"default_servers": [
                   {"id": "qi-selftest-top", "name": "QI Test Server", "address": "qi-test.example.invalid"},
                   {"id": "qi-selftest-hidden", "name": "Hidden One", "address": "hidden.example.invalid:25565", "position": "bottom"},
-                  {"id": "qi-selftest-known", "name": "Known Twice", "address": "SMP.example.invalid:25565"}
+                  {"id": "qi-selftest-known", "name": "Known Twice", "address": "SMP.example.invalid:25565"},
+                  {"id": "qi-selftest-other", "name": "By Another Name", "address": "number.example.invalid",
+                   "other_addresses": ["friends.example.invalid:25570"]}
                 ]}""";
         try {
             Files.deleteIfExists(backup);
@@ -160,14 +162,16 @@ public class Selftest implements FabricClientGameTest {
             });
             Map<String, String> first = ctx.computeOnClient(mc -> DefaultServerRunner.run(mc, json, journal));
             List<String> after = ctx.computeOnClient(mc -> serverList());
-            check("default servers: the first start runs all three entries " + first, first.size() == 3);
+            check("default servers: the first start runs all four entries " + first, first.size() == 4);
             check("default servers: the pack's server is on top, the player's keep their order, the hidden one is shown at the bottom " + after,
                     after.equals(List.of("QI Test Server|qi-test.example.invalid", "My SMP|smp.example.invalid",
                             "Friends|friends.example.invalid:25570", "Hidden One|hidden.example.invalid")));
             check("default servers: an address the player has is not added twice (" + first.get("qi-selftest-known") + ")",
                     first.getOrDefault("qi-selftest-known", "").startsWith("already listed as 'My SMP'"));
-            check("default servers: the journal has the three ids",
-                    DefaultServers.readJournal(journal).equals(Set.of("qi-selftest-top", "qi-selftest-hidden", "qi-selftest-known")));
+            check("default servers: a server the player has under one of its other addresses is not added twice (" + first.get("qi-selftest-other") + ")",
+                    first.getOrDefault("qi-selftest-other", "").startsWith("already listed as 'Friends'"));
+            check("default servers: the journal has the four ids",
+                    DefaultServers.readJournal(journal).equals(Set.of("qi-selftest-top", "qi-selftest-hidden", "qi-selftest-known", "qi-selftest-other")));
             ctx.setScreen(() -> new JoinMultiplayerScreen(new TitleScreen()));
             ctx.waitTicks(10);
             ctx.takeScreenshot("qi_default_servers");

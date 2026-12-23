@@ -94,6 +94,11 @@ public final class QuestCommands {
                                 .executes(c -> reset(c, List.of(c.getSource().getPlayerOrException())))
                                 .then(Commands.argument("targets", EntityArgument.players())
                                         .executes(c -> reset(c, EntityArgument.getPlayers(c, "targets"))))))
+                .then(Commands.literal("present").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(Commands.argument("present", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(Presents.ids(), b))
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(c -> present(c, EntityArgument.getPlayers(c, "targets"))))))
                 .then(FtbImportCommand.node())
                 .then(Commands.literal("team")
                         .then(Commands.literal("info").executes(QuestCommands::teamInfo))
@@ -108,6 +113,17 @@ public final class QuestCommands {
                         .then(Commands.literal("leave").executes(QuestCommands::teamLeave)));
         d.register(root);
         d.register(Commands.literal("questbook").redirect(d.getRoot().getChild("quests")));
+    }
+
+    /** Gives a present of the pack options by hand, whatever day it is (e.g. to somebody who missed it). */
+    private static int present(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> players) {
+        String id = StringArgumentType.getString(c, "present");
+        int n = 0;
+        for (ServerPlayer p : players) if (Presents.give(p, id)) n++;
+        int given = n;
+        if (n > 0) c.getSource().sendSuccess(() -> Component.translatable("questsicons.command.present", id, given), true);
+        else c.getSource().sendFailure(Component.translatable("questsicons.command.unknown_present", id));
+        return n;
     }
 
     private static int complete(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> players) {

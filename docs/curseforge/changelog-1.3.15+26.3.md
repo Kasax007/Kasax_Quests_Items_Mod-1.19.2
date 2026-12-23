@@ -1,6 +1,6 @@
 ## Quest Icons 1.3.15 (Minecraft 26.3)
 
-Three more pack fixes. Like all pack fixes they are off unless the pack switches them on
+Three more pack fixes and a small one for the server list. Like all pack fixes the three are off unless the pack switches them on
 (`"pack_fixes"` in `config/questsicons/pack_options.json`).
 
 ### Pack fix: thrown out after a respawn near a jukebox
@@ -25,5 +25,12 @@ Three more pack fixes. Like all pack fixes they are off unless the pack switches
   number there is. The quarry calculated past the end of its numbers and answered "-1". The Tesseract reported an error
   for every cable in every tick, and with Neruina installed the server stopped itself after ten of them, again and again.
 - The quarry now only looks at the part that fits. Needed on the server.
+
+### Default servers: one server, several addresses
+
+- **For pack makers:** an entry in `default_servers` (`config/questsicons/pack_options.json`) can now name the server's
+  other addresses: `"other_addresses": ["play.example.com"]`.
+- A player who already had the server in the list under one of those (a host name instead of the number, for example)
+  got it a second time. The mod now sees that it is the same server and leaves the list as it is.
 
 Quest books and worlds from 1.3.0 to 1.3.14 load as they are.

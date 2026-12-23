@@ -65,7 +65,10 @@ public final class QuestServer {
     }
 
     public static void init() {
-        ServerLifecycleEvents.SERVER_STARTING.register(s -> PackOptions.reload());
+        ServerLifecycleEvents.SERVER_STARTING.register(s -> {
+            PackOptions.reload();
+            Presents.reload();
+        });
         ServerLifecycleEvents.SERVER_STARTED.register(s -> instance = new QuestServer(s));
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
             instance = null;
@@ -80,6 +83,7 @@ public final class QuestServer {
         });
         ServerTickEvents.END_SERVER_TICK.register(s -> {
             if (instance != null) instance.tick();
+            Presents.tick(s);
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (instance != null && source.getEntity() instanceof ServerPlayer p) instance.onKill(p, entity);
