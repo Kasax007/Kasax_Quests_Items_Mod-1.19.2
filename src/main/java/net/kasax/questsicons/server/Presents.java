@@ -43,7 +43,7 @@ import java.util.UUID;
 /**
  * Presents for everybody on certain days of the year. The modpack sets them in {@code pack_options.json}; without
  * {@code "presents"} nothing happens. Whoever plays on one of the days, in singleplayer or on a server, gets the present
- * once per world and year, a few seconds after joining or when the day begins.
+ * once per world and year, a few seconds after joining or when the day begins. In creative mode it waits for a free slot.
  *
  * <pre>
  * "presents": [{
@@ -61,6 +61,8 @@ import java.util.UUID;
 public final class Presents {
     /** Ticks between two looks at the calendar. */
     private static final int LOOK = 40;
+    /** Ticks between two hints that a present is waiting; a multiple of {@link #LOOK}. */
+    private static final int HINT = 200;
     /** A player's first ticks: the game is still loading, the pack's own greeting comes first. */
     private static final int SETTLE = 120;
     private static final int STEP = 3;
@@ -195,6 +197,11 @@ public final class Presents {
             PresentData data = PresentData.get(server);
             for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
                 if (player.tickCount < SETTLE || !player.connection.hasClientLoaded() || !player.isAlive() || player.isSpectator()) continue;
+                if (data.has(key, player.getUUID())) continue;
+                if (!hasRoom(player)) {
+                    if (server.getTickCount() % HINT == 0) player.sendOverlayMessage(Component.translatable("questsicons.present.make_room"));
+                    continue;
+                }
                 if (data.add(key, player.getUUID())) give(player, present);   // noted first: a mistake in it must not repeat
             }
         }
@@ -204,8 +211,18 @@ public final class Presents {
         return presents.stream().map(Present::id).toList();
     }
 
-    /** Gives the present now, whatever day it is and whether or not the player has had it (command). */
+    /** In creative mode a full inventory destroys whatever it touches, even an item that lies at the player's feet. */
+    private static boolean hasRoom(ServerPlayer player) {
+        return !player.hasInfiniteMaterials() || player.getInventory().getFreeSlot() >= 0;
+    }
+
+    /**
+     * Gives the present now, whatever day it is and whether or not the player has had it (command).
+     *
+     * @return false if there is no such present or no room for it (creative mode only)
+     */
     public static boolean give(ServerPlayer player, String id) {
+        if (!hasRoom(player)) return false;
         for (Present present : presents) {
             if (present.id.equals(id)) {
                 give(player, present);

@@ -118,11 +118,17 @@ public final class QuestCommands {
     /** Gives a present of the pack options by hand, whatever day it is (e.g. to somebody who missed it). */
     private static int present(CommandContext<CommandSourceStack> c, Collection<ServerPlayer> players) {
         String id = StringArgumentType.getString(c, "present");
+        if (!Presents.ids().contains(id)) {
+            c.getSource().sendFailure(Component.translatable("questsicons.command.unknown_present", id));
+            return 0;
+        }
         int n = 0;
-        for (ServerPlayer p : players) if (Presents.give(p, id)) n++;
+        for (ServerPlayer p : players) {
+            if (Presents.give(p, id)) n++;
+            else c.getSource().sendFailure(Component.translatable("questsicons.command.present_no_room", p.getDisplayName()));
+        }
         int given = n;
         if (n > 0) c.getSource().sendSuccess(() -> Component.translatable("questsicons.command.present", id, given), true);
-        else c.getSource().sendFailure(Component.translatable("questsicons.command.unknown_present", id));
         return n;
     }
 

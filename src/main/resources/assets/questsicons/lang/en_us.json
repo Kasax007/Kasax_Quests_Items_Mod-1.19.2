@@ -171,6 +171,8 @@
   "questsicons.command.unknown_quest": "Unknown quest id: %s",
   "questsicons.command.present": "Gave the present '%s' to %s player(s)",
   "questsicons.command.unknown_present": "There is no present '%s' in the pack options",
+  "questsicons.command.present_no_room": "%s is in creative mode and has no free slot for the present",
+  "questsicons.present.make_room": "There is a present for you. It needs a free slot in your inventory.",
   "questsicons.team.info": "Team %s: %s (%s quests done)",
   "questsicons.team.created": "Your quest team is now called %s.",
   "questsicons.team.invited": "%s invited you to the quest team %s. Join with /quests team join %s",
