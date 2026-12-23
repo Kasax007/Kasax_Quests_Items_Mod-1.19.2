@@ -18,7 +18,8 @@
     "RftoolsAbsorberClaimsMixin",
     "ChunkRefreshMixin",
     "RebornRecipeLookupMixin",
-    "QuarryEnergyInsertMixin"
+    "QuarryEnergyInsertMixin",
+    "KeepFlyingMixin"
   ],
   "client": [
     "LanguageFileGuardMixin",

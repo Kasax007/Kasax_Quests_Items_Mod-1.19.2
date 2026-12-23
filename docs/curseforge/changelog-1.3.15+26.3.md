@@ -1,6 +1,6 @@
 ## Quest Icons 1.3.15 (Minecraft 26.3)
 
-Three more pack fixes and a small one for the server list. Like all pack fixes the three are off unless the pack switches them on
+Four more pack fixes and a small one for the server list. Like all pack fixes the four are off unless the pack switches them on
 (`"pack_fixes"` in `config/questsicons/pack_options.json`).
 
 ### Pack fix: thrown out after a respawn near a jukebox
@@ -25,6 +25,13 @@ Three more pack fixes and a small one for the server list. Like all pack fixes t
   number there is. The quarry calculated past the end of its numbers and answered "-1". The Tesseract reported an error
   for every cable in every tick, and with Neruina installed the server stopped itself after ten of them, again and again.
 - The quarry now only looks at the part that fits. Needed on the server.
+
+### Pack fix: flying in an RFTools field stopped every few seconds
+
+- **For pack makers:** new switch `flight_cut_off`, only with PlayerAbilityLib (a part of Essential Commands).
+- On servers with Essential Commands, everybody who flew in the field of an RFTools Environmental Controller dropped out
+  of the air about every nine seconds. A check in PlayerAbilityLib ended the flight each time the field renewed itself.
+- The flight now goes on as long as flying is allowed. Needed on the server.
 
 ### Default servers: one server, several addresses
 

@@ -38,7 +38,9 @@ public enum PackFix {
     /** Tech Reborn: every running machine walks through all recipes of the game in every tick (1 to 3 ms each in a big pack). */
     TECHREBORN_RECIPE_LOOKUP("techreborn_recipe_lookup", "RebornRecipeLookupMixin", "techreborn"),
     /** QuarryPlus: a very large energy offer (Tech Reborn cables through a Tesseract) overflows and is answered with "-1 taken". */
-    QUARRYPLUS_ENERGY_OVERFLOW("quarryplus_energy_overflow", "QuarryEnergyInsertMixin", "quarryplus");
+    QUARRYPLUS_ENERGY_OVERFLOW("quarryplus_energy_overflow", "QuarryEnergyInsertMixin", "quarryplus"),
+    /** PlayerAbilityLib (in Essential Commands): its check ends the flight that another mod (RFTools' flight field) allows. */
+    FLIGHT_CUT_OFF("flight_cut_off", "KeepFlyingMixin", "playerabilitylib");
 
     private final String id;
     private final List<String> mixins;

@@ -29,7 +29,7 @@ class PackFixesTest {
             + " \"betterend_tree_fur\": true, \"farming_market_displays\": true, \"lang_skip_broken_files\": true,"
             + " \"ledger_fake_players\": true, \"ledger_container_close\": true, \"worldgen_read_warnings\": true,"
             + " \"vein_miner_key\": true, \"missing_names\": true, \"rftools_claims\": true, \"chunk_refresh_kick\": true,"
-            + " \"techreborn_recipe_lookup\": true, \"quarryplus_energy_overflow\": true}}";
+            + " \"techreborn_recipe_lookup\": true, \"quarryplus_energy_overflow\": true, \"flight_cut_off\": true}}";
 
     @Test
     void everyFixIsOffUnlessThePackSwitchesItOn() {
