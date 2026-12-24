@@ -52,6 +52,9 @@
     "MysticalOverlayMixin",
     "MysticalGhostsMixin"
   ],
+  "server": [
+    "NamelessLunarCrestMixin"
+  ],
   "injectors": {
     "defaultRequire": 0
   }

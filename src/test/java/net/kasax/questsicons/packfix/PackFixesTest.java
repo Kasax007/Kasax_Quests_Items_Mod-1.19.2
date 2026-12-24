@@ -34,7 +34,7 @@ class PackFixesTest {
             + " \"cucumber_tool_order\": true, \"mystical_altars\": true, \"mystical_duplicates\": true,"
             + " \"mystical_claims\": true, \"mystical_enchanter\": true, \"cucumber_sync_rate\": true,"
             + " \"cucumber_big_slots\": true, \"cucumber_take_out\": true, \"cucumber_unknown_items\": true, \"mystical_soul_jars\": true,"
-            + " \"mystical_augments\": true, \"mystical_overlay\": true, \"mystical_fuel\": true}}";
+            + " \"mystical_augments\": true, \"mystical_overlay\": true, \"mystical_fuel\": true, \"nameless_trinkets_server\": true}}";
 
     @Test
     void everyFixIsOffUnlessThePackSwitchesItOn() {
@@ -153,6 +153,20 @@ class PackFixesTest {
         assertEquals(EnumSet.of(PackFix.QUARRYPLUS_ENERGY_OVERFLOW),
                 PackFixes.active(EnumSet.of(PackFix.QUARRYPLUS_ENERGY_OVERFLOW), Set.of("quarryplus")::contains, file));
         assertTrue(PackFixes.active(EnumSet.of(PackFix.QUARRYPLUS_ENERGY_OVERFLOW), Set.of("tesseract")::contains, file).isEmpty());
+    }
+
+    @Test
+    void theTrinketIsOnlyChangedOnADedicatedServerWithItsMod() throws Exception {
+        Path file = Path.of("pack_options.json");
+        assertEquals(EnumSet.of(PackFix.NAMELESS_TRINKETS_SERVER),
+                PackFixes.active(EnumSet.of(PackFix.NAMELESS_TRINKETS_SERVER), Set.of("nameless_trinkets")::contains, file));
+        assertTrue(PackFixes.active(EnumSet.of(PackFix.NAMELESS_TRINKETS_SERVER), Set.of("trinkets")::contains, file).isEmpty());
+        try (InputStream in = PackFixesTest.class.getResourceAsStream("/questsicons.packfixes.mixins.json")) {
+            var config = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+            // the client keeps the method: the item's tooltip needs it
+            assertEquals(PackFix.NAMELESS_TRINKETS_SERVER.mixins(),
+                    config.getAsJsonArray("server").asList().stream().map(JsonElement::getAsString).toList());
+        }
     }
 
     @Test
@@ -357,6 +371,7 @@ class PackFixesTest {
         List<JsonElement> mixins = new ArrayList<>();
         config.getAsJsonObject().getAsJsonArray("mixins").forEach(mixins::add);
         config.getAsJsonObject().getAsJsonArray("client").forEach(mixins::add);
+        config.getAsJsonObject().getAsJsonArray("server").forEach(mixins::add);
         for (JsonElement mixin : mixins) {
             PackFix fix = PackFix.byMixin("net.kasax.questsicons.packfix.mixin." + mixin.getAsString());
             assertNotNull(fix, mixin.getAsString());

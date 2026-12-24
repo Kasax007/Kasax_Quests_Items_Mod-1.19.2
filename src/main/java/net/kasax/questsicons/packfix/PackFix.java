@@ -75,7 +75,9 @@ public enum PackFix {
     /** Mystical Agriculture: machines that burn lava keep the empty bucket. */
     MYSTICAL_FUEL("mystical_fuel", "MysticalFuelMixin", "mysticalagriculture"),
     /** Mystical Agriculture: the numbers at the Awakening Altar are wrong and invisible, the ghost pedestals are gone with shaders. */
-    MYSTICAL_OVERLAY("mystical_overlay", List.of("MysticalOverlayMixin", "MysticalGhostsMixin"), "mysticalagriculture");
+    MYSTICAL_OVERLAY("mystical_overlay", List.of("MysticalOverlayMixin", "MysticalGhostsMixin"), "mysticalagriculture"),
+    /** Nameless Trinkets: a dedicated server cannot load one class of the mod, because a method in it is only for the client. */
+    NAMELESS_TRINKETS_SERVER("nameless_trinkets_server", "NamelessLunarCrestMixin", "nameless_trinkets");
 
     private final String id;
     private final List<String> mixins;
