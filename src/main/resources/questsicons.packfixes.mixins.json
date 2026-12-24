@@ -31,11 +31,13 @@
     "MysticalHarvesterMixin",
     "CucumberMenuMixin",
     "MysticalEnchanterMenuMixin",
+    "MysticalCapsuleMixin",
     "MysticalAugmentClaimsMixin",
     "MysticalHarvesterClaimsMixin",
     "MysticalEnchanterMixin",
     "MysticalFuelMixin",
-    "MysticalAugmentsMixin"
+    "MysticalAugmentsMixin",
+    "MysticalWornArmorMixin"
   ],
   "client": [
     "LanguageFileGuardMixin",

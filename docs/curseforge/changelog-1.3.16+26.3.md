@@ -34,12 +34,14 @@ Cucumber. Like all pack fixes they are off unless the pack switches them on (`"p
   at once.
 - `mystical_altars`: the Infusion Altar and the Awakening Altar only go by what lies on their pedestals at that moment.
   This also ends a crash of the Infusion Altar.
-- `mystical_duplicates`: Enchanters, Tinkering Tables and Harvesters give back exactly what is in them.
+- `mystical_duplicates`: Enchanters, Tinkering Tables and Harvesters give back exactly what is in them, and Experience
+  Capsules count the same points as the mod Clumps.
 - `mystical_claims`: with Open Parties and Claims, a Harvester and the Tilling and Pathing augments stay out of other
   players' claims. On your own land and on free land nothing changes.
 - `mystical_enchanter`: the Enchanter refused enchantments that go together (Sharpness and Unbreaking) and allowed those
   that do not (Sharpness and Smite). It is the right way round now. An enchantment always costs what its recipe says.
-- `mystical_augments`: what an armour augment gives (hearts, step height, flight) always ends when the armour comes off.
+- `mystical_augments`: what an armour augment gives (hearts, step height, flight) always ends when the armour comes off, and
+  armour in the off hand does not count as worn.
 - `mystical_fuel`: a machine that burns a bucket of lava keeps the empty bucket, as a furnace does.
 - `mystical_overlay`: who looks at an Awakening Altar can read how much essence is still missing. The numbers were drawn
   without any opacity.

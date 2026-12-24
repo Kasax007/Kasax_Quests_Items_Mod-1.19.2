@@ -14,7 +14,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -96,6 +98,17 @@ class MysticalAgricultureTest {
         }, before), "a note from before the fix");
         note.run();
         assertEquals(List.of("taken away"), done);
+    }
+
+    @Test
+    void aJoinedOrbIsWorthWhatIsLeftOfIt() {
+        Map<Integer, Integer> parts = new HashMap<>(Map.of(7, 5, 3, 2));
+        assertSame(parts, ClumpedOrbs.worth(parts, 41), "nothing was taken: the list stays as it is");
+        assertEquals(Map.of(11, 1), ClumpedOrbs.worth(parts, 11));
+        assertEquals(Map.of(7, 5, 3, 2), parts);
+        assertEquals(Map.of(5, 1), ClumpedOrbs.worth(Map.of(), 5));
+        assertEquals(Map.of(1200, 1), ClumpedOrbs.worth(Map.of(Integer.MAX_VALUE, 3), 1200), "no overflow");
+        ClumpedOrbs.settle(null); // without Clumps nothing happens
     }
 
     @Test

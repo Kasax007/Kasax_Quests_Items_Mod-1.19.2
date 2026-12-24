@@ -53,16 +53,16 @@ public enum PackFix {
     CUCUMBER_SYNC_RATE("cucumber_sync_rate", "CucumberSyncMixin", "cucumber"),
     /** Mystical Agriculture: the altars only go by what lies on their pedestals now. */
     MYSTICAL_ALTARS("mystical_altars", "MysticalAltarsMixin", "mysticalagriculture"),
-    /** Mystical Agriculture: Enchanter, Tinkering Table and Harvester give back exactly what is in them. */
+    /** Mystical Agriculture: Enchanter, Tinkering Table, Harvester and Experience Capsules give back exactly what is in them. */
     MYSTICAL_DUPLICATES("mystical_duplicates", List.of("MysticalTinkeringTableMixin", "MysticalHarvesterMixin", "CucumberMenuMixin",
-            "MysticalEnchanterMenuMixin"), "mysticalagriculture"),
+            "MysticalEnchanterMenuMixin", "MysticalCapsuleMixin"), "mysticalagriculture"),
     /** Mystical Agriculture: the Harvester and the Tilling and Pathing augments reach into other players' claims. */
     MYSTICAL_CLAIMS("mystical_claims", List.of("MysticalAugmentClaimsMixin", "MysticalHarvesterClaimsMixin"),
             "mysticalagriculture", "openpartiesandclaims"),
     /** Mystical Agriculture: the Enchanter refuses enchantments that go together and allows those that do not; and its prices. */
     MYSTICAL_ENCHANTER("mystical_enchanter", "MysticalEnchanterMixin", "mysticalagriculture"),
-    /** Mystical Agriculture: what an armour augment gives ends when the armour comes off. */
-    MYSTICAL_AUGMENTS("mystical_augments", "MysticalAugmentsMixin", "mysticalagriculture"),
+    /** Mystical Agriculture: what an armour augment gives begins and ends with wearing the armour. */
+    MYSTICAL_AUGMENTS("mystical_augments", List.of("MysticalAugmentsMixin", "MysticalWornArmorMixin"), "mysticalagriculture"),
     /** Mystical Agriculture: machines that burn lava keep the empty bucket. */
     MYSTICAL_FUEL("mystical_fuel", "MysticalFuelMixin", "mysticalagriculture"),
     /** Mystical Agriculture: the numbers of missing essences at the Awakening Altar are drawn without any opacity. */
