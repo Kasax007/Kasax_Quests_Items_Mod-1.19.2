@@ -42,7 +42,8 @@
   "client": [
     "LanguageFileGuardMixin",
     "MissingNamesMixin",
-    "MysticalOverlayMixin"
+    "MysticalOverlayMixin",
+    "MysticalGhostsMixin"
   ],
   "injectors": {
     "defaultRequire": 0

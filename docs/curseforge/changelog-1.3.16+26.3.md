@@ -45,6 +45,7 @@ Cucumber. Like all pack fixes they are off unless the pack switches them on (`"p
   Trinkets their flight.
 - `mystical_fuel`: a machine that burns a bucket of lava keeps the empty bucket, as a furnace does.
 - `mystical_overlay`: who looks at an Awakening Altar can read how much essence is still missing, for example 7/10. The
-  numbers were wrong, and drawn without any opacity.
+  numbers were wrong, and drawn without any opacity. The ghost pedestals, which show where the real ones belong, are there
+  with shaders as well (at half the size).
 
 Quest books and worlds from 1.3.0 to 1.3.15 load as they are.
