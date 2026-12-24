@@ -3,10 +3,16 @@ package net.kasax.questsicons.packfix;
 import com.blakebr0.cucumber.crafting.ingredient.SizedIngredient;
 import com.blakebr0.cucumber.inventory.CItemStacksHandler;
 import com.blakebr0.cucumber.inventory.slot.ResourceHandlerSlot;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -21,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -59,6 +66,38 @@ class MysticalAgricultureTest {
         CItemStacksHandler list = new CItemStacksHandler(16);
         Cucumber.slotChanged(new ResourceHandlerSlot(list, 4, stack(Items.COAL, 33)));
         assertEquals(List.of("4: 33"), list.told);
+    }
+
+    @Test
+    void anItemThatNoLongerExistsLeavesItsPlaceEmpty() {
+        Map<String, ItemStack> known = Map.of("dirt", stack(Items.DIRT, 300), "", ItemStack.EMPTY, "coal", stack(Items.COAL, 1));
+        Codec<ItemStack> item = Codec.STRING.comapFlatMap(name -> known.containsKey(name) ? DataResult.success(known.get(name))
+                : DataResult.error(() -> "no item " + name), stack -> stack.isEmpty() ? "" : stack.is(Items.DIRT) ? "dirt" : "coal");
+        JsonElement saved = JsonParser.parseString("[\"dirt\", \"of a removed mod\", \"\", \"coal\"]");
+        assertEquals(3, item.listOf().parse(JsonOps.INSTANCE, saved).resultOrPartial().orElseThrow().size(), "the list that was too short");
+        List<ItemStack> read = Cucumber.everyPlace(item).parse(JsonOps.INSTANCE, saved).getOrThrow();
+        assertEquals(List.of(300, 0, 0, 1), read.stream().map(ItemStack::getCount).toList());
+        assertEquals("[\"dirt\",\"\",\"\",\"coal\"]", Cucumber.everyPlace(item).encodeStart(JsonOps.INSTANCE, read).getOrThrow().toString());
+    }
+
+    @Test
+    void onlyASlotWithMoreThanOneStackIsBig() {
+        assertFalse(BigSlots.isBig(ItemStack.EMPTY));
+        ItemStack coal = stack(Items.COAL, 64);
+        coal.set(DataComponents.MAX_STACK_SIZE, 64);
+        assertFalse(BigSlots.isBig(coal));
+        coal.setCount(65);
+        assertTrue(BigSlots.isBig(coal));
+    }
+
+    @Test
+    void aSlotHasRoomForWhatTheMachineSays() {
+        assertEquals(64, BigSlots.capacity(64, 64), "an ordinary slot");
+        assertEquals(1, BigSlots.capacity(64, 1), "tools do not stack");
+        assertEquals(1, BigSlots.capacity(1, 64), "a slot for one item");
+        assertEquals(512, BigSlots.capacity(512, 64), "a big slot");
+        assertEquals(128, BigSlots.capacity(512, 16), "a big slot with ender pearls");
+        assertEquals(8, BigSlots.capacity(512, 1), "a big slot with buckets");
     }
 
     @Test

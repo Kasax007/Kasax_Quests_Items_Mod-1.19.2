@@ -1,5 +1,6 @@
 package net.kasax.questsicons.packfix;
 
+import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.NonNullList;
@@ -10,6 +11,8 @@ import net.minecraft.world.item.crafting.Ingredient;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * What the pack fixes for Mystical Agriculture need of the item lists of its library Cucumber. (Quest Icons is not built against
@@ -67,6 +70,12 @@ public final class Cucumber {
         } catch (Throwable e) {
             throw unchecked(e);
         }
+    }
+
+    /** The places of a machine as they are saved. One that cannot be read is empty, so the others stay what and where they are. */
+    public static Codec<List<ItemStack>> everyPlace(Codec<ItemStack> item) {
+        Consumer<String> problem = text -> PackFixes.LOGGER.warn("An item in a machine cannot be read and is gone: {}", text);
+        return item.orElse(problem, ItemStack.EMPTY).listOf();
     }
 
     private static RuntimeException unchecked(Throwable e) {

@@ -51,6 +51,11 @@ public enum PackFix {
     CUCUMBER_TOOL_ORDER("cucumber_tool_order", List.of("CucumberToolOrderMixin", "CucumberBlockBreakMixin"), "cucumber"),
     /** Cucumber: a running machine sends all of its data to every player around it in every tick. */
     CUCUMBER_SYNC_RATE("cucumber_sync_rate", "CucumberSyncMixin", "cucumber"),
+    /** Cucumber: slots that hold more than one stack give out more than Minecraft can save, and mislead a comparator. */
+    CUCUMBER_BIG_SLOTS("cucumber_big_slots", List.of("CucumberComparatorMixin", "CucumberOneStackMixin", "CucumberBigSlotsMenuMixin",
+            "CucumberSlotSizeMixin"), "cucumber"),
+    /** Cucumber: a machine loses everything it holds when one of the items no longer exists (its mod was removed). */
+    CUCUMBER_UNKNOWN_ITEMS("cucumber_unknown_items", "CucumberUnknownItemsMixin", "cucumber"),
     /** Mystical Agriculture: the altars only go by what lies on their pedestals now. */
     MYSTICAL_ALTARS("mystical_altars", "MysticalAltarsMixin", "mysticalagriculture"),
     /** Mystical Agriculture: Enchanter, Tinkering Table, Harvester and Experience Capsules give back exactly what is in them. */
@@ -63,6 +68,8 @@ public enum PackFix {
     MYSTICAL_ENCHANTER("mystical_enchanter", "MysticalEnchanterMixin", "mysticalagriculture"),
     /** Mystical Agriculture: what an armour augment gives begins and ends with wearing the armour. */
     MYSTICAL_AUGMENTS("mystical_augments", List.of("MysticalAugmentsMixin", "MysticalWornArmorMixin"), "mysticalagriculture"),
+    /** Mystical Agriculture: with 32 or more Soul Jars in the inventory no souls are collected. */
+    MYSTICAL_SOUL_JARS("mystical_soul_jars", "MysticalSoulJarsMixin", "mysticalagriculture"),
     /** Mystical Agriculture: machines that burn lava keep the empty bucket. */
     MYSTICAL_FUEL("mystical_fuel", "MysticalFuelMixin", "mysticalagriculture"),
     /** Mystical Agriculture: the numbers at the Awakening Altar are wrong and invisible, the ghost pedestals are gone with shaders. */

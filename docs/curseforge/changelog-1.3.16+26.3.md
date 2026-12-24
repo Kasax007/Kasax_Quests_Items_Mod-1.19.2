@@ -1,6 +1,6 @@
 ## Quest Icons 1.3.16 (Minecraft 26.3)
 
-Twelve more pack fixes: one for Storage Drawers and eleven for the Fabric ports of Mystical Agriculture and its library
+Fifteen more pack fixes: one for Storage Drawers and fourteen for the Fabric ports of Mystical Agriculture and its library
 Cucumber. Like all pack fixes they are off unless the pack switches them on (`"pack_fixes"` in
 `config/questsicons/pack_options.json`), and each one is only used when its mod is installed.
 
@@ -19,9 +19,9 @@ Cucumber. Like all pack fixes they are off unless the pack switches them on (`"p
 
 ### Pack fixes: Mystical Agriculture and Cucumber (Fabric ports for 26.3)
 
-- **For pack makers:** eleven new switches. `mystical_overlay` is needed on the client, all others on the server;
-  `cucumber_tool_order`, `mystical_claims` and `mystical_augments` also belong into the client's settings, so that both
-  sides agree.
+- **For pack makers:** fourteen new switches. `mystical_overlay` is needed on the client, all others on the server;
+  `cucumber_tool_order`, `cucumber_big_slots`, `mystical_claims` and `mystical_augments` also belong into the client's
+  settings, so that both sides agree.
 - `cucumber_energy_insert`: a machine without room for more energy could answer a power cable with a negative amount, and
   the cable then reported an error in every tick. The machine takes nothing now.
 - `cucumber_slot_saved`: items that were shift-clicked onto a stack that was already in a machine were not always saved
@@ -32,6 +32,11 @@ Cucumber. Like all pack fixes they are off unless the pack switches them on (`"p
 - `cucumber_sync_rate`: a running machine sent all of its data to every player around it in every tick, 20 times a second.
   Now it does so twice a second, which saves a server with many farms a lot of traffic. A change after a pause still shows
   at once.
+- `cucumber_big_slots`: some slots hold up to 512 items (Enchanter, Soulium Spawner). One click takes one stack out of
+  them now, because Minecraft cannot save a bigger one in an inventory. A comparator shows how full such a machine really
+  is, from 0 to 15, and pipes see the real size of the slot.
+- `cucumber_unknown_items`: when a mod was removed from a pack, a machine that held one of its items lost everything else
+  as well. Now only that item is gone.
 - `mystical_altars`: the Infusion Altar and the Awakening Altar only go by what lies on their pedestals at that moment.
   This also ends a crash of the Infusion Altar.
 - `mystical_duplicates`: Enchanters, Tinkering Tables and Harvesters give back exactly what is in them, and Experience
@@ -43,6 +48,7 @@ Cucumber. Like all pack fixes they are off unless the pack switches them on (`"p
 - `mystical_augments`: what an armour augment gives (hearts, step height, flight) always ends when the armour comes off, and
   armour in the off hand does not count as worn. A Flight augment that comes off leaves the Ethereal Wings of Nameless
   Trinkets their flight.
+- `mystical_soul_jars`: with 32 or more Soul Jars in the inventory no souls were collected. They are now.
 - `mystical_fuel`: a machine that burns a bucket of lava keeps the empty bucket, as a furnace does.
 - `mystical_overlay`: who looks at an Awakening Altar can read how much essence is still missing, for example 7/10. The
   numbers were wrong, and drawn without any opacity. The ghost pedestals, which show where the real ones belong, are there
