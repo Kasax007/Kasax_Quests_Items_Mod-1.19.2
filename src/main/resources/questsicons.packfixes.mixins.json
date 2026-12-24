@@ -20,7 +20,17 @@
     "RebornRecipeLookupMixin",
     "QuarryEnergyInsertMixin",
     "KeepFlyingMixin",
-    "DrawerBalanceMixin"
+    "DrawerBalanceMixin",
+    "CucumberEnergyInsertMixin",
+    "CucumberSlotMixin",
+    "CucumberToolOrderMixin",
+    "CucumberBlockBreakMixin",
+    "MysticalAltarsMixin",
+    "MysticalTinkeringTableMixin",
+    "MysticalHarvesterMixin",
+    "MysticalAugmentClaimsMixin",
+    "MysticalHarvesterClaimsMixin",
+    "MysticalEnchanterMixin"
   ],
   "client": [
     "LanguageFileGuardMixin",

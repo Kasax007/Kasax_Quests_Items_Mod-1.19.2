@@ -42,7 +42,22 @@ public enum PackFix {
     /** PlayerAbilityLib (in Essential Commands): its check ends the flight that another mod (RFTools' flight field) allows. */
     FLIGHT_CUT_OFF("flight_cut_off", "KeepFlyingMixin", "playerabilitylib"),
     /** Storage Drawers: the arithmetic of the Balanced Fill Upgrade is only made for drawers of the same size. */
-    DRAWER_BALANCE_LOOP("drawer_balance_loop", "DrawerBalanceMixin", "storagedrawers");
+    DRAWER_BALANCE_LOOP("drawer_balance_loop", "DrawerBalanceMixin", "storagedrawers"),
+    /** Cucumber: a machine may answer a power source with a negative amount, which every source takes for an error. */
+    CUCUMBER_ENERGY_INSERT("cucumber_energy_insert", "CucumberEnergyInsertMixin", "cucumber"),
+    /** Cucumber: what is shift-clicked onto a stack in one of its blocks is not saved. */
+    CUCUMBER_SLOT_SAVED("cucumber_slot_saved", "CucumberSlotMixin", "cucumber"),
+    /** Cucumber: every tool in the game works before the block is gone (Tech Reborn's drill then gets nothing for it). */
+    CUCUMBER_TOOL_ORDER("cucumber_tool_order", List.of("CucumberToolOrderMixin", "CucumberBlockBreakMixin"), "cucumber"),
+    /** Mystical Agriculture: the altars only go by what lies on their pedestals now. */
+    MYSTICAL_ALTARS("mystical_altars", "MysticalAltarsMixin", "mysticalagriculture"),
+    /** Mystical Agriculture: Tinkering Table and Harvester give back exactly what is in them. */
+    MYSTICAL_DUPLICATES("mystical_duplicates", List.of("MysticalTinkeringTableMixin", "MysticalHarvesterMixin"), "mysticalagriculture"),
+    /** Mystical Agriculture: the Harvester and the Tilling and Pathing augments reach into other players' claims. */
+    MYSTICAL_CLAIMS("mystical_claims", List.of("MysticalAugmentClaimsMixin", "MysticalHarvesterClaimsMixin"),
+            "mysticalagriculture", "openpartiesandclaims"),
+    /** Mystical Agriculture: the Enchanter refuses enchantments that go together and allows those that do not. */
+    MYSTICAL_ENCHANTER("mystical_enchanter", "MysticalEnchanterMixin", "mysticalagriculture");
 
     private final String id;
     private final List<String> mixins;

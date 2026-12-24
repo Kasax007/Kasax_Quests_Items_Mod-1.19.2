@@ -30,7 +30,9 @@ class PackFixesTest {
             + " \"ledger_fake_players\": true, \"ledger_container_close\": true, \"worldgen_read_warnings\": true,"
             + " \"vein_miner_key\": true, \"missing_names\": true, \"rftools_claims\": true, \"chunk_refresh_kick\": true,"
             + " \"techreborn_recipe_lookup\": true, \"quarryplus_energy_overflow\": true, \"flight_cut_off\": true,"
-            + " \"drawer_balance_loop\": true}}";
+            + " \"drawer_balance_loop\": true, \"cucumber_energy_insert\": true, \"cucumber_slot_saved\": true,"
+            + " \"cucumber_tool_order\": true, \"mystical_altars\": true, \"mystical_duplicates\": true,"
+            + " \"mystical_claims\": true, \"mystical_enchanter\": true}}";
 
     @Test
     void everyFixIsOffUnlessThePackSwitchesItOn() {
@@ -157,6 +159,21 @@ class PackFixesTest {
         assertEquals(EnumSet.of(PackFix.DRAWER_BALANCE_LOOP),
                 PackFixes.active(EnumSet.of(PackFix.DRAWER_BALANCE_LOOP), Set.of("storagedrawers")::contains, file));
         assertTrue(PackFixes.active(EnumSet.of(PackFix.DRAWER_BALANCE_LOOP), Set.of("quarryplus")::contains, file).isEmpty());
+    }
+
+    @Test
+    void mysticalAgricultureIsOnlyChangedWhereItIsInstalled() {
+        Path file = Path.of("pack_options.json");
+        Set<PackFix> cucumber = EnumSet.of(PackFix.CUCUMBER_ENERGY_INSERT, PackFix.CUCUMBER_SLOT_SAVED, PackFix.CUCUMBER_TOOL_ORDER);
+        Set<PackFix> mystical = EnumSet.of(PackFix.MYSTICAL_ALTARS, PackFix.MYSTICAL_DUPLICATES, PackFix.MYSTICAL_ENCHANTER);
+        Set<PackFix> all = EnumSet.of(PackFix.MYSTICAL_CLAIMS);
+        all.addAll(cucumber);
+        all.addAll(mystical);
+        assertEquals(all, PackFixes.active(all, Set.of("cucumber", "mysticalagriculture", "openpartiesandclaims")::contains, file));
+        assertEquals(cucumber, PackFixes.active(all, Set.of("cucumber")::contains, file));
+        assertTrue(!PackFixes.active(all, Set.of("cucumber", "mysticalagriculture")::contains, file).contains(PackFix.MYSTICAL_CLAIMS),
+                "the claims are only asked where there are claims");
+        assertTrue(PackFixes.active(all, Set.of("techreborn", "openpartiesandclaims")::contains, file).isEmpty());
     }
 
     @Test
