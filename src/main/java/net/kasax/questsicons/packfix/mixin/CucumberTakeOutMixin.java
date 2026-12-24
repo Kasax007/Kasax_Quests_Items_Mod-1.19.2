@@ -20,13 +20,13 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 @Pseudo
 @Mixin(targets = "com.blakebr0.cucumber.inventory.slot.ResourceHandlerSlot", remap = false)
 public abstract class CucumberTakeOutMixin {
-    /** Minecraft only gets here when the player may take something. */
+    /** Minecraft only gets here when the player may take something. More than one stack at once would be too much for the pointer. */
     @WrapOperation(method = "remove(I)Lnet/minecraft/world/item/ItemStack;", remap = false, at = @At(value = "INVOKE", remap = false,
             target = "Lcom/blakebr0/cucumber/inventory/ItemStacksResourceHandler;extract(ILnet/fabricmc/fabric/api/transfer/v1/item/ItemVariant;"
                     + "ILnet/fabricmc/fabric/api/transfer/v1/transaction/TransactionContext;)I"))
     private int questsicons$aPlayerIsNoPipe(@Coerce Object list, int slot, ItemVariant item, int amount, TransactionContext transaction,
                                             Operation<Integer> asAPipe) {
         int taken = asAPipe.call(list, slot, item, amount, transaction);
-        return taken > 0 ? taken : Cucumber.extract(list, slot, item, amount, transaction);
+        return taken > 0 ? taken : Cucumber.extract(list, slot, item, Math.min(amount, item.toStack().getMaxStackSize()), transaction);
     }
 }

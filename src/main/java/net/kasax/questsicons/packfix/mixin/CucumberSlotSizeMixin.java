@@ -18,6 +18,7 @@ public abstract class CucumberSlotSizeMixin {
 
     /** Takes the place of the method in the parent class, which knows nothing about bigger slots. */
     protected int getCapacity(int index, ItemVariant resource) {
-        return BigSlots.capacity(getSlotLimit(index), resource.toStack().getMaxStackSize());
+        int limit = getSlotLimit(index);
+        return resource.isBlank() ? limit : BigSlots.capacity(limit, resource.toStack().getMaxStackSize());
     }
 }

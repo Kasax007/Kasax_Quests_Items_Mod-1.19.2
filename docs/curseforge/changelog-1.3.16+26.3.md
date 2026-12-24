@@ -44,7 +44,8 @@ Cucumber. Like all pack fixes they are off unless the pack switches them on (`"p
 - `mystical_duplicates`: Enchanters, Tinkering Tables and Harvesters give back exactly what is in them, and Experience
   Capsules count the same points as the mod Clumps.
 - `mystical_claims`: with Open Parties and Claims, a Harvester and the Tilling and Pathing augments stay out of other
-  players' claims. On your own land and on free land nothing changes.
+  players' claims. On your own land nothing changes. A Harvester works for whoever claimed the land it stands on, so put it
+  on your own claim: from free land it only reaches into claims that are open to everybody.
 - `mystical_enchanter`: the Enchanter refused enchantments that go together (Sharpness and Unbreaking) and allowed those
   that do not (Sharpness and Smite). It is the right way round now. An enchantment always costs what its recipe says.
 - `mystical_augments`: what an armour augment gives (hearts, step height, flight) always ends when the armour comes off, and

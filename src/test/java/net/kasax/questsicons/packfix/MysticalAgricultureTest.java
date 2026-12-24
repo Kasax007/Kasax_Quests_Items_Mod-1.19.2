@@ -26,9 +26,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -90,6 +92,21 @@ class MysticalAgricultureTest {
         List<ItemStack> read = Cucumber.everyPlace(item).parse(JsonOps.INSTANCE, saved).getOrThrow();
         assertEquals(List.of(300, 0, 0, 1), read.stream().map(ItemStack::getCount).toList());
         assertEquals("[\"dirt\",\"\",\"\",\"coal\"]", Cucumber.everyPlace(item).encodeStart(JsonOps.INSTANCE, read).getOrThrow().toString());
+    }
+
+    @Test
+    void anItemThatCanOnlyBeReadInPartKeepsTheRest() {
+        Codec<ItemStack> item = Codec.STRING.comapFlatMap(name -> switch (name) {
+            case "coal" -> DataResult.success(stack(Items.COAL, 7));
+            case "a tool with an enchantment of a removed mod" -> DataResult.error(() -> "no enchantment vein", stack(Items.DIAMOND_PICKAXE, 1));
+            default -> DataResult.error(() -> "no item " + name);
+        }, ItemStack::toString);
+        JsonElement saved = JsonParser.parseString("[\"a tool with an enchantment of a removed mod\", \"of a removed mod\", \"coal\"]");
+        List<String> problems = new ArrayList<>();
+        List<ItemStack> read = Cucumber.everyPlace(item, problems::add).parse(JsonOps.INSTANCE, saved).getOrThrow();
+        assertTrue(read.get(0).is(Items.DIAMOND_PICKAXE), "the tool is still there");
+        assertEquals(List.of(1, 0, 7), read.stream().map(ItemStack::getCount).toList());
+        assertEquals(List.of("no enchantment vein", "no item of a removed mod"), problems, "what the log says");
     }
 
     @Test
@@ -236,6 +253,13 @@ class MysticalAgricultureTest {
         assertEquals(List.of("tool on B", "tool on A", "tool on B again"), done);
         assertTrue(!ToolOrder.later(Object.class, A, () -> {
         }));
+    }
+
+    @Test
+    void anUnknownClaimModStopsNoHarvester() {
+        // here the claim mod is not there at all, which is the same as a version with other methods
+        assertNull(OpenClaims.owner(null, A));
+        assertTrue(OpenClaims.hasAccess(null, new UUID(1, 2), A));
     }
 
     @Test

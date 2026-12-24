@@ -15,7 +15,8 @@ import java.util.List;
  * (its mod was removed) is gone, but nothing else in the same machine.
  * <p>
  * The items of a machine are read as a list. One that cannot be read was left out, the list was then too short for the machine,
- * and the machine lost everything it held. The place stays empty now, as in Minecraft's own chests.
+ * and the machine lost everything it held. The place stays empty now, as in Minecraft's own chests. An item of which only a part
+ * cannot be read stays without this part.
  */
 @Pseudo
 @Mixin(targets = "com.blakebr0.cucumber.inventory.CItemStacksHandler", remap = false)

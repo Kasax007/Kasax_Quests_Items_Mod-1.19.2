@@ -82,10 +82,16 @@ public final class Cucumber {
         }
     }
 
-    /** The places of a machine as they are saved. One that cannot be read is empty, so the others stay what and where they are. */
+    /**
+     * The places of a machine as they are saved. One that cannot be read is empty, so the others stay what and where they are. If only
+     * a part of an item cannot be read (an enchantment of a removed mod), the rest of the item stays, as in Minecraft's own chests.
+     */
     public static Codec<List<ItemStack>> everyPlace(Codec<ItemStack> item) {
-        Consumer<String> problem = text -> PackFixes.LOGGER.warn("An item in a machine cannot be read and is gone: {}", text);
-        return item.orElse(problem, ItemStack.EMPTY).listOf();
+        return everyPlace(item, text -> PackFixes.LOGGER.warn("An item in a machine cannot be read, or not all of it: {}", text));
+    }
+
+    static Codec<List<ItemStack>> everyPlace(Codec<ItemStack> item, Consumer<String> problem) {
+        return item.promotePartial(problem).orElse(ItemStack.EMPTY).listOf();
     }
 
     private static RuntimeException unchecked(Throwable e) {
