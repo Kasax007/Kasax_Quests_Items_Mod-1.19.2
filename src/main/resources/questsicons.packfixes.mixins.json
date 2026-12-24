@@ -25,16 +25,22 @@
     "CucumberSlotMixin",
     "CucumberToolOrderMixin",
     "CucumberBlockBreakMixin",
+    "CucumberSyncMixin",
     "MysticalAltarsMixin",
     "MysticalTinkeringTableMixin",
     "MysticalHarvesterMixin",
+    "CucumberMenuMixin",
+    "MysticalEnchanterMenuMixin",
     "MysticalAugmentClaimsMixin",
     "MysticalHarvesterClaimsMixin",
-    "MysticalEnchanterMixin"
+    "MysticalEnchanterMixin",
+    "MysticalFuelMixin",
+    "MysticalAugmentsMixin"
   ],
   "client": [
     "LanguageFileGuardMixin",
-    "MissingNamesMixin"
+    "MissingNamesMixin",
+    "MysticalOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 0

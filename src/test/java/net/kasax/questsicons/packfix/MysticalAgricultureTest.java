@@ -72,6 +72,33 @@ class MysticalAgricultureTest {
     }
 
     @Test
+    void aBlockTellsAFirstChangeAtOnceAndTheNextOnesLater() {
+        assertTrue(SyncRate.due(SyncRate.NEVER, 0), "the first message of all");
+        List<Long> told = new ArrayList<>();
+        long last = SyncRate.NEVER;
+        for (long now = 1000; now < 1200; now++) {
+            if (now >= 1100 && now < 1150) continue; // nothing changes for a while
+            if (SyncRate.due(last, now)) told.add(last = now);
+        }
+        assertEquals(List.of(1000L, 1010L, 1020L, 1030L, 1040L, 1050L, 1060L, 1070L, 1080L, 1090L, 1150L, 1160L, 1170L, 1180L, 1190L), told);
+        assertTrue(SyncRate.due(5000, 20), "a world whose clock was set back does not silence its machines");
+    }
+
+    @Test
+    void whatAnAugmentGaveBelongsToOnePlayerObject() {
+        List<String> done = new ArrayList<>();
+        Object before = new Object();
+        AugmentBonus note = new AugmentBonus(before, () -> done.add("taken away"));
+        assertTrue(!AugmentBonus.isOutdated(note, before));
+        assertTrue(AugmentBonus.isOutdated(note, new Object()), "a new object of the same player");
+        assertTrue(!AugmentBonus.isOutdated(null, before), "no note");
+        assertTrue(!AugmentBonus.isOutdated(() -> {
+        }, before), "a note from before the fix");
+        note.run();
+        assertEquals(List.of("taken away"), done);
+    }
+
+    @Test
     void aToolWorksWhenTheBlockIsGone() {
         List<String> done = new ArrayList<>();
         ToolOrder order = ToolOrder.begin(A);

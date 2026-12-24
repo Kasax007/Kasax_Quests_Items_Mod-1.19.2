@@ -1,8 +1,11 @@
 package net.kasax.questsicons.packfix;
 
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -36,6 +39,26 @@ public final class Cucumber {
         }
     }
 
+    /** Puts items into a slot of an item list, also when players may not. A slot that holds something else stays as it is. */
+    public static void insert(Object list, int slot, ItemVariant item, int amount, TransactionContext transaction) {
+        if (Handles.INSERT == null) return;
+        try {
+            Handles.INSERT.invoke(list, slot, item, amount, transaction, true);
+        } catch (Throwable e) {
+            throw unchecked(e);
+        }
+    }
+
+    /** Is this item what the counted ingredient of a recipe asks for? (However many there are.) */
+    public static boolean fits(Object countedIngredient, ItemStack stack) {
+        if (Handles.INGREDIENT == null) return false;
+        try {
+            return ((Ingredient) Handles.INGREDIENT.invoke(countedIngredient)).test(stack);
+        } catch (Throwable e) {
+            throw unchecked(e);
+        }
+    }
+
     private static RuntimeException unchecked(Throwable e) {
         if (e instanceof Error error) throw error;
         return e instanceof RuntimeException runtime ? runtime : new IllegalStateException(e);
@@ -49,11 +72,17 @@ public final class Cucumber {
         static final MethodHandle LIST;
         /** {@code ItemStacksResourceHandler.onContentsChanged(slot, stack)}: what the list tells its block after a change. */
         static final MethodHandle CHANGED;
+        /** {@code CItemStacksHandler.insert(slot, item, amount, transaction, always)}. */
+        static final MethodHandle INSERT;
+        /** {@code SizedIngredient.ingredient()}: the ingredient without its count. */
+        static final MethodHandle INGREDIENT;
 
         static {
             MethodHandle stacks = null;
             MethodHandle list = null;
             MethodHandle changed = null;
+            MethodHandle insert = null;
+            MethodHandle ingredient = null;
             try {
                 stacks = MethodHandles.publicLookup().findVirtual(find("inventory.CItemStacksHandler"), "getStacks",
                         MethodType.methodType(NonNullList.class));
@@ -68,9 +97,23 @@ public final class Cucumber {
             } catch (ReflectiveOperationException e) {
                 doesNotFit("cucumber_slot_saved", e);
             }
+            try {
+                insert = MethodHandles.publicLookup().findVirtual(find("inventory.CItemStacksHandler"), "insert",
+                        MethodType.methodType(int.class, int.class, ItemVariant.class, int.class, TransactionContext.class, boolean.class));
+            } catch (ReflectiveOperationException e) {
+                doesNotFit("mystical_fuel", e);
+            }
+            try {
+                ingredient = MethodHandles.publicLookup().findVirtual(find("crafting.ingredient.SizedIngredient"), "ingredient",
+                        MethodType.methodType(Ingredient.class));
+            } catch (ReflectiveOperationException e) {
+                doesNotFit("mystical_enchanter", e);
+            }
             STACKS = stacks;
             LIST = list;
             CHANGED = changed;
+            INSERT = insert;
+            INGREDIENT = ingredient;
         }
 
         private static Class<?> find(String name) throws ClassNotFoundException {

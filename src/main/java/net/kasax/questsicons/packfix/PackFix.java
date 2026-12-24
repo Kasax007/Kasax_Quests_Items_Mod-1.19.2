@@ -49,15 +49,24 @@ public enum PackFix {
     CUCUMBER_SLOT_SAVED("cucumber_slot_saved", "CucumberSlotMixin", "cucumber"),
     /** Cucumber: every tool in the game works before the block is gone (Tech Reborn's drill then gets nothing for it). */
     CUCUMBER_TOOL_ORDER("cucumber_tool_order", List.of("CucumberToolOrderMixin", "CucumberBlockBreakMixin"), "cucumber"),
+    /** Cucumber: a running machine sends all of its data to every player around it in every tick. */
+    CUCUMBER_SYNC_RATE("cucumber_sync_rate", "CucumberSyncMixin", "cucumber"),
     /** Mystical Agriculture: the altars only go by what lies on their pedestals now. */
     MYSTICAL_ALTARS("mystical_altars", "MysticalAltarsMixin", "mysticalagriculture"),
-    /** Mystical Agriculture: Tinkering Table and Harvester give back exactly what is in them. */
-    MYSTICAL_DUPLICATES("mystical_duplicates", List.of("MysticalTinkeringTableMixin", "MysticalHarvesterMixin"), "mysticalagriculture"),
+    /** Mystical Agriculture: Enchanter, Tinkering Table and Harvester give back exactly what is in them. */
+    MYSTICAL_DUPLICATES("mystical_duplicates", List.of("MysticalTinkeringTableMixin", "MysticalHarvesterMixin", "CucumberMenuMixin",
+            "MysticalEnchanterMenuMixin"), "mysticalagriculture"),
     /** Mystical Agriculture: the Harvester and the Tilling and Pathing augments reach into other players' claims. */
     MYSTICAL_CLAIMS("mystical_claims", List.of("MysticalAugmentClaimsMixin", "MysticalHarvesterClaimsMixin"),
             "mysticalagriculture", "openpartiesandclaims"),
-    /** Mystical Agriculture: the Enchanter refuses enchantments that go together and allows those that do not. */
-    MYSTICAL_ENCHANTER("mystical_enchanter", "MysticalEnchanterMixin", "mysticalagriculture");
+    /** Mystical Agriculture: the Enchanter refuses enchantments that go together and allows those that do not; and its prices. */
+    MYSTICAL_ENCHANTER("mystical_enchanter", "MysticalEnchanterMixin", "mysticalagriculture"),
+    /** Mystical Agriculture: what an armour augment gives ends when the armour comes off. */
+    MYSTICAL_AUGMENTS("mystical_augments", "MysticalAugmentsMixin", "mysticalagriculture"),
+    /** Mystical Agriculture: machines that burn lava keep the empty bucket. */
+    MYSTICAL_FUEL("mystical_fuel", "MysticalFuelMixin", "mysticalagriculture"),
+    /** Mystical Agriculture: the numbers of missing essences at the Awakening Altar are drawn without any opacity. */
+    MYSTICAL_OVERLAY("mystical_overlay", "MysticalOverlayMixin", "mysticalagriculture");
 
     private final String id;
     private final List<String> mixins;

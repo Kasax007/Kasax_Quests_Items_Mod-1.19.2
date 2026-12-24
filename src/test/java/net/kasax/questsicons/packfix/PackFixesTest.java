@@ -32,7 +32,8 @@ class PackFixesTest {
             + " \"techreborn_recipe_lookup\": true, \"quarryplus_energy_overflow\": true, \"flight_cut_off\": true,"
             + " \"drawer_balance_loop\": true, \"cucumber_energy_insert\": true, \"cucumber_slot_saved\": true,"
             + " \"cucumber_tool_order\": true, \"mystical_altars\": true, \"mystical_duplicates\": true,"
-            + " \"mystical_claims\": true, \"mystical_enchanter\": true}}";
+            + " \"mystical_claims\": true, \"mystical_enchanter\": true, \"cucumber_sync_rate\": true,"
+            + " \"mystical_augments\": true, \"mystical_overlay\": true, \"mystical_fuel\": true}}";
 
     @Test
     void everyFixIsOffUnlessThePackSwitchesItOn() {
@@ -164,8 +165,10 @@ class PackFixesTest {
     @Test
     void mysticalAgricultureIsOnlyChangedWhereItIsInstalled() {
         Path file = Path.of("pack_options.json");
-        Set<PackFix> cucumber = EnumSet.of(PackFix.CUCUMBER_ENERGY_INSERT, PackFix.CUCUMBER_SLOT_SAVED, PackFix.CUCUMBER_TOOL_ORDER);
-        Set<PackFix> mystical = EnumSet.of(PackFix.MYSTICAL_ALTARS, PackFix.MYSTICAL_DUPLICATES, PackFix.MYSTICAL_ENCHANTER);
+        Set<PackFix> cucumber = EnumSet.of(PackFix.CUCUMBER_ENERGY_INSERT, PackFix.CUCUMBER_SLOT_SAVED, PackFix.CUCUMBER_TOOL_ORDER,
+                PackFix.CUCUMBER_SYNC_RATE);
+        Set<PackFix> mystical = EnumSet.of(PackFix.MYSTICAL_ALTARS, PackFix.MYSTICAL_DUPLICATES, PackFix.MYSTICAL_ENCHANTER,
+                PackFix.MYSTICAL_AUGMENTS, PackFix.MYSTICAL_FUEL, PackFix.MYSTICAL_OVERLAY);
         Set<PackFix> all = EnumSet.of(PackFix.MYSTICAL_CLAIMS);
         all.addAll(cucumber);
         all.addAll(mystical);

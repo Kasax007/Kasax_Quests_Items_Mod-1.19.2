@@ -1,6 +1,6 @@
 ## Quest Icons 1.3.16 (Minecraft 26.3)
 
-Eight more pack fixes: one for Storage Drawers and seven for the Fabric ports of Mystical Agriculture and its library
+Twelve more pack fixes: one for Storage Drawers and eleven for the Fabric ports of Mystical Agriculture and its library
 Cucumber. Like all pack fixes they are off unless the pack switches them on (`"pack_fixes"` in
 `config/questsicons/pack_options.json`), and each one is only used when its mod is installed.
 
@@ -19,8 +19,9 @@ Cucumber. Like all pack fixes they are off unless the pack switches them on (`"p
 
 ### Pack fixes: Mystical Agriculture and Cucumber (Fabric ports for 26.3)
 
-- **For pack makers:** seven new switches. All of them are needed on the server; `cucumber_tool_order` and
-  `mystical_claims` also belong into the client's settings, so that both sides agree.
+- **For pack makers:** eleven new switches. `mystical_overlay` is needed on the client, all others on the server;
+  `cucumber_tool_order`, `mystical_claims` and `mystical_augments` also belong into the client's settings, so that both
+  sides agree.
 - `cucumber_energy_insert`: a machine without room for more energy could answer a power cable with a negative amount, and
   the cable then reported an error in every tick. The machine takes nothing now.
 - `cucumber_slot_saved`: items that were shift-clicked onto a stack that was already in a machine were not always saved
@@ -28,12 +29,19 @@ Cucumber. Like all pack fixes they are off unless the pack switches them on (`"p
 - `cucumber_tool_order`: Cucumber let every tool in the game do its work before the mined block was gone. The Tech
   Reborn drills and jackhammers with their area mode therefore lost the drop of the block in the middle. Tools of other
   mods work in the game's own order again, those of Mystical Agriculture as their mod wants it.
+- `cucumber_sync_rate`: a running machine sent all of its data to every player around it in every tick, 20 times a second.
+  Now it does so twice a second, which saves a server with many farms a lot of traffic. A change after a pause still shows
+  at once.
 - `mystical_altars`: the Infusion Altar and the Awakening Altar only go by what lies on their pedestals at that moment.
   This also ends a crash of the Infusion Altar.
-- `mystical_duplicates`: Tinkering Tables and Harvesters give back exactly what is in them.
+- `mystical_duplicates`: Enchanters, Tinkering Tables and Harvesters give back exactly what is in them.
 - `mystical_claims`: with Open Parties and Claims, a Harvester and the Tilling and Pathing augments stay out of other
   players' claims. On your own land and on free land nothing changes.
 - `mystical_enchanter`: the Enchanter refused enchantments that go together (Sharpness and Unbreaking) and allowed those
-  that do not (Sharpness and Smite). It is the right way round now.
+  that do not (Sharpness and Smite). It is the right way round now. An enchantment always costs what its recipe says.
+- `mystical_augments`: what an armour augment gives (hearts, step height, flight) always ends when the armour comes off.
+- `mystical_fuel`: a machine that burns a bucket of lava keeps the empty bucket, as a furnace does.
+- `mystical_overlay`: who looks at an Awakening Altar can read how much essence is still missing. The numbers were drawn
+  without any opacity.
 
 Quest books and worlds from 1.3.0 to 1.3.15 load as they are.
