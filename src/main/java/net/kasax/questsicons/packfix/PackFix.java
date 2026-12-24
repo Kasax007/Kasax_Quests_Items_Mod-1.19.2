@@ -40,7 +40,9 @@ public enum PackFix {
     /** QuarryPlus: a very large energy offer (Tech Reborn cables through a Tesseract) overflows and is answered with "-1 taken". */
     QUARRYPLUS_ENERGY_OVERFLOW("quarryplus_energy_overflow", "QuarryEnergyInsertMixin", "quarryplus"),
     /** PlayerAbilityLib (in Essential Commands): its check ends the flight that another mod (RFTools' flight field) allows. */
-    FLIGHT_CUT_OFF("flight_cut_off", "KeepFlyingMixin", "playerabilitylib");
+    FLIGHT_CUT_OFF("flight_cut_off", "KeepFlyingMixin", "playerabilitylib"),
+    /** Storage Drawers: the arithmetic of the Balanced Fill Upgrade is only made for drawers of the same size. */
+    DRAWER_BALANCE_LOOP("drawer_balance_loop", "DrawerBalanceMixin", "storagedrawers");
 
     private final String id;
     private final List<String> mixins;

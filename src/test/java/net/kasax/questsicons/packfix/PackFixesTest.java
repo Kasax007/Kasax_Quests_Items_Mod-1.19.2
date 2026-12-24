@@ -29,7 +29,8 @@ class PackFixesTest {
             + " \"betterend_tree_fur\": true, \"farming_market_displays\": true, \"lang_skip_broken_files\": true,"
             + " \"ledger_fake_players\": true, \"ledger_container_close\": true, \"worldgen_read_warnings\": true,"
             + " \"vein_miner_key\": true, \"missing_names\": true, \"rftools_claims\": true, \"chunk_refresh_kick\": true,"
-            + " \"techreborn_recipe_lookup\": true, \"quarryplus_energy_overflow\": true, \"flight_cut_off\": true}}";
+            + " \"techreborn_recipe_lookup\": true, \"quarryplus_energy_overflow\": true, \"flight_cut_off\": true,"
+            + " \"drawer_balance_loop\": true}}";
 
     @Test
     void everyFixIsOffUnlessThePackSwitchesItOn() {
@@ -148,6 +149,14 @@ class PackFixesTest {
         assertEquals(EnumSet.of(PackFix.QUARRYPLUS_ENERGY_OVERFLOW),
                 PackFixes.active(EnumSet.of(PackFix.QUARRYPLUS_ENERGY_OVERFLOW), Set.of("quarryplus")::contains, file));
         assertTrue(PackFixes.active(EnumSet.of(PackFix.QUARRYPLUS_ENERGY_OVERFLOW), Set.of("tesseract")::contains, file).isEmpty());
+    }
+
+    @Test
+    void drawersAreOnlyChangedWithStorageDrawers() {
+        Path file = Path.of("pack_options.json");
+        assertEquals(EnumSet.of(PackFix.DRAWER_BALANCE_LOOP),
+                PackFixes.active(EnumSet.of(PackFix.DRAWER_BALANCE_LOOP), Set.of("storagedrawers")::contains, file));
+        assertTrue(PackFixes.active(EnumSet.of(PackFix.DRAWER_BALANCE_LOOP), Set.of("quarryplus")::contains, file).isEmpty());
     }
 
     @Test
