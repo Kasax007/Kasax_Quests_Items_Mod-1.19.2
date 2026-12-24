@@ -2,6 +2,7 @@ package net.kasax.questsicons.packfix;
 
 import com.blakebr0.cucumber.crafting.ingredient.SizedIngredient;
 import com.blakebr0.cucumber.inventory.CItemStacksHandler;
+import com.blakebr0.cucumber.inventory.ItemStacksResourceHandler;
 import com.blakebr0.cucumber.inventory.slot.ResourceHandlerSlot;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
@@ -66,6 +67,17 @@ class MysticalAgricultureTest {
         CItemStacksHandler list = new CItemStacksHandler(16);
         Cucumber.slotChanged(new ResourceHandlerSlot(list, 4, stack(Items.COAL, 33)));
         assertEquals(List.of("4: 33"), list.told);
+    }
+
+    @Test
+    void aPlayerTakesItemsOutWherePipesMayNot() {
+        CItemStacksHandler list = new CItemStacksHandler(2);
+        list.getStacks().set(1, stack(Items.COAL, 20));
+        assertEquals(0, list.extract(1, null, 5, null, false), "a pipe");
+        assertEquals(5, Cucumber.extract(list, 1, null, 5, null), "a player");
+        assertEquals(15, Cucumber.extract(list, 1, null, 64, null), "no more than there is");
+        assertEquals(0, Cucumber.extract(list, 0, null, 1, null), "an empty slot");
+        assertEquals(0, Cucumber.extract(new ItemStacksResourceHandler(1), 0, null, 1, null), "a list without a rule for pipes");
     }
 
     @Test

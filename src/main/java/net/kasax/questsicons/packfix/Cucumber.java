@@ -52,6 +52,16 @@ public final class Cucumber {
         }
     }
 
+    /** Takes items out of a slot of an item list, also when pipes may not. Answers how many. */
+    public static int extract(Object list, int slot, ItemVariant item, int amount, TransactionContext transaction) {
+        if (Handles.EXTRACT == null || !Handles.EXTRACT.type().parameterType(0).isInstance(list)) return 0;
+        try {
+            return (int) Handles.EXTRACT.invoke(list, slot, item, amount, transaction, true);
+        } catch (Throwable e) {
+            throw unchecked(e);
+        }
+    }
+
     /** Is this item what the counted ingredient of a recipe asks for? (However many there are.) */
     public static boolean fits(Object countedIngredient, ItemStack stack) {
         if (Handles.INGREDIENT == null) return false;
@@ -93,6 +103,8 @@ public final class Cucumber {
         static final MethodHandle CHANGED;
         /** {@code CItemStacksHandler.insert(slot, item, amount, transaction, always)}. */
         static final MethodHandle INSERT;
+        /** {@code CItemStacksHandler.extract(slot, item, amount, transaction, always)}. */
+        static final MethodHandle EXTRACT;
         /** {@code SizedIngredient.ingredient()}: the ingredient without its count. */
         static final MethodHandle INGREDIENT;
         /** {@code SizedIngredient.count()}. */
@@ -103,6 +115,7 @@ public final class Cucumber {
             MethodHandle list = null;
             MethodHandle changed = null;
             MethodHandle insert = null;
+            MethodHandle extract = null;
             MethodHandle ingredient = null;
             MethodHandle count = null;
             try {
@@ -126,6 +139,12 @@ public final class Cucumber {
                 doesNotFit("mystical_fuel", e);
             }
             try {
+                extract = MethodHandles.publicLookup().findVirtual(find("inventory.CItemStacksHandler"), "extract",
+                        MethodType.methodType(int.class, int.class, ItemVariant.class, int.class, TransactionContext.class, boolean.class));
+            } catch (ReflectiveOperationException e) {
+                doesNotFit("cucumber_take_out", e);
+            }
+            try {
                 ingredient = MethodHandles.publicLookup().findVirtual(find("crafting.ingredient.SizedIngredient"), "ingredient",
                         MethodType.methodType(Ingredient.class));
             } catch (ReflectiveOperationException e) {
@@ -141,6 +160,7 @@ public final class Cucumber {
             LIST = list;
             CHANGED = changed;
             INSERT = insert;
+            EXTRACT = extract;
             INGREDIENT = ingredient;
             COUNT = count;
         }

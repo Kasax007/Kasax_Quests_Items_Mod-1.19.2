@@ -1,6 +1,6 @@
 ## Quest Icons 1.3.16 (Minecraft 26.3)
 
-Fifteen more pack fixes: one for Storage Drawers and fourteen for the Fabric ports of Mystical Agriculture and its library
+Sixteen more pack fixes: one for Storage Drawers and fifteen for the Fabric ports of Mystical Agriculture and its library
 Cucumber. Like all pack fixes they are off unless the pack switches them on (`"pack_fixes"` in
 `config/questsicons/pack_options.json`), and each one is only used when its mod is installed.
 
@@ -19,9 +19,9 @@ Cucumber. Like all pack fixes they are off unless the pack switches them on (`"p
 
 ### Pack fixes: Mystical Agriculture and Cucumber (Fabric ports for 26.3)
 
-- **For pack makers:** fourteen new switches. `mystical_overlay` is needed on the client, all others on the server;
-  `cucumber_tool_order`, `cucumber_big_slots`, `mystical_claims` and `mystical_augments` also belong into the client's
-  settings, so that both sides agree.
+- **For pack makers:** fifteen new switches. `mystical_overlay` is needed on the client, all others on the server;
+  `cucumber_tool_order`, `cucumber_big_slots`, `cucumber_take_out`, `mystical_claims` and `mystical_augments` also belong
+  into the client's settings, so that both sides agree.
 - `cucumber_energy_insert`: a machine without room for more energy could answer a power cable with a negative amount, and
   the cable then reported an error in every tick. The machine takes nothing now.
 - `cucumber_slot_saved`: items that were shift-clicked onto a stack that was already in a machine were not always saved
@@ -35,6 +35,8 @@ Cucumber. Like all pack fixes they are off unless the pack switches them on (`"p
 - `cucumber_big_slots`: some slots hold up to 512 items (Enchanter, Soulium Spawner). One click takes one stack out of
   them now, because Minecraft cannot save a bigger one in an inventory. A comparator shows how full such a machine really
   is, from 0 to 15, and pipes see the real size of the slot.
+- `cucumber_take_out`: a normal click and the drop key now take items out of the input and fuel slots of a machine. Only
+  shift-click and the number keys did before.
 - `cucumber_unknown_items`: when a mod was removed from a pack, a machine that held one of its items lost everything else
   as well. Now only that item is gone.
 - `mystical_altars`: the Infusion Altar and the Awakening Altar only go by what lies on their pedestals at that moment.

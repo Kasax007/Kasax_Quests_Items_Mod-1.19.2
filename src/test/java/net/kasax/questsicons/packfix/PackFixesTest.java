@@ -33,7 +33,7 @@ class PackFixesTest {
             + " \"drawer_balance_loop\": true, \"cucumber_energy_insert\": true, \"cucumber_slot_saved\": true,"
             + " \"cucumber_tool_order\": true, \"mystical_altars\": true, \"mystical_duplicates\": true,"
             + " \"mystical_claims\": true, \"mystical_enchanter\": true, \"cucumber_sync_rate\": true,"
-            + " \"cucumber_big_slots\": true, \"cucumber_unknown_items\": true, \"mystical_soul_jars\": true,"
+            + " \"cucumber_big_slots\": true, \"cucumber_take_out\": true, \"cucumber_unknown_items\": true, \"mystical_soul_jars\": true,"
             + " \"mystical_augments\": true, \"mystical_overlay\": true, \"mystical_fuel\": true}}";
 
     @Test

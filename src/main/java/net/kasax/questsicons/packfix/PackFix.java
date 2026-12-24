@@ -54,6 +54,8 @@ public enum PackFix {
     /** Cucumber: slots that hold more than one stack give out more than Minecraft can save, and mislead a comparator. */
     CUCUMBER_BIG_SLOTS("cucumber_big_slots", List.of("CucumberComparatorMixin", "CucumberOneStackMixin", "CucumberBigSlotsMenuMixin",
             "CucumberSlotSizeMixin"), "cucumber"),
+    /** Cucumber: a click takes nothing out of the input and fuel slots of a machine. */
+    CUCUMBER_TAKE_OUT("cucumber_take_out", "CucumberTakeOutMixin", "cucumber"),
     /** Cucumber: a machine loses everything it holds when one of the items no longer exists (its mod was removed). */
     CUCUMBER_UNKNOWN_ITEMS("cucumber_unknown_items", "CucumberUnknownItemsMixin", "cucumber"),
     /** Mystical Agriculture: the altars only go by what lies on their pedestals now. */

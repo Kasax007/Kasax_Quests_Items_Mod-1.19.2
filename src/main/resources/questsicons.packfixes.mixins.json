@@ -30,6 +30,7 @@
     "CucumberOneStackMixin",
     "CucumberBigSlotsMenuMixin",
     "CucumberSlotSizeMixin",
+    "CucumberTakeOutMixin",
     "CucumberUnknownItemsMixin",
     "MysticalAltarsMixin",
     "MysticalTinkeringTableMixin",
