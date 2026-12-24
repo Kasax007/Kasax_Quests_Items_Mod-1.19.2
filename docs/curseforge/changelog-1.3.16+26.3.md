@@ -41,9 +41,10 @@ Cucumber. Like all pack fixes they are off unless the pack switches them on (`"p
 - `mystical_enchanter`: the Enchanter refused enchantments that go together (Sharpness and Unbreaking) and allowed those
   that do not (Sharpness and Smite). It is the right way round now. An enchantment always costs what its recipe says.
 - `mystical_augments`: what an armour augment gives (hearts, step height, flight) always ends when the armour comes off, and
-  armour in the off hand does not count as worn.
+  armour in the off hand does not count as worn. A Flight augment that comes off leaves the Ethereal Wings of Nameless
+  Trinkets their flight.
 - `mystical_fuel`: a machine that burns a bucket of lava keeps the empty bucket, as a furnace does.
-- `mystical_overlay`: who looks at an Awakening Altar can read how much essence is still missing. The numbers were drawn
-  without any opacity.
+- `mystical_overlay`: who looks at an Awakening Altar can read how much essence is still missing, for example 7/10. The
+  numbers were wrong, and drawn without any opacity.
 
 Quest books and worlds from 1.3.0 to 1.3.15 load as they are.

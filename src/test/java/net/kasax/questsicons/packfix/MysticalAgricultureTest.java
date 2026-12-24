@@ -1,5 +1,6 @@
 package net.kasax.questsicons.packfix;
 
+import com.blakebr0.cucumber.crafting.ingredient.SizedIngredient;
 import com.blakebr0.cucumber.inventory.CItemStacksHandler;
 import com.blakebr0.cucumber.inventory.slot.ResourceHandlerSlot;
 import net.minecraft.SharedConstants;
@@ -10,6 +11,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -57,6 +59,14 @@ class MysticalAgricultureTest {
         CItemStacksHandler list = new CItemStacksHandler(16);
         Cucumber.slotChanged(new ResourceHandlerSlot(list, 4, stack(Items.COAL, 33)));
         assertEquals(List.of("4: 33"), list.told);
+    }
+
+    @Test
+    void anIngredientSaysWhatItAsksForAndHowMuch() {
+        SizedIngredient tenDirt = new SizedIngredient(Ingredient.of(Items.DIRT), 10);
+        assertEquals(10, Cucumber.count(tenDirt, 1));
+        assertTrue(Cucumber.fits(tenDirt, stack(Items.DIRT, 1)), "the right item, however many");
+        assertTrue(!Cucumber.fits(tenDirt, stack(Items.STONE, 10)), "another item");
     }
 
     @Test

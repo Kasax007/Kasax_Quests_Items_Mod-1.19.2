@@ -59,6 +59,16 @@ public final class Cucumber {
         }
     }
 
+    /** How many items the counted ingredient of a recipe asks for. */
+    public static int count(Object countedIngredient, int otherwise) {
+        if (Handles.COUNT == null) return otherwise;
+        try {
+            return (int) Handles.COUNT.invoke(countedIngredient);
+        } catch (Throwable e) {
+            throw unchecked(e);
+        }
+    }
+
     private static RuntimeException unchecked(Throwable e) {
         if (e instanceof Error error) throw error;
         return e instanceof RuntimeException runtime ? runtime : new IllegalStateException(e);
@@ -76,6 +86,8 @@ public final class Cucumber {
         static final MethodHandle INSERT;
         /** {@code SizedIngredient.ingredient()}: the ingredient without its count. */
         static final MethodHandle INGREDIENT;
+        /** {@code SizedIngredient.count()}. */
+        static final MethodHandle COUNT;
 
         static {
             MethodHandle stacks = null;
@@ -83,6 +95,7 @@ public final class Cucumber {
             MethodHandle changed = null;
             MethodHandle insert = null;
             MethodHandle ingredient = null;
+            MethodHandle count = null;
             try {
                 stacks = MethodHandles.publicLookup().findVirtual(find("inventory.CItemStacksHandler"), "getStacks",
                         MethodType.methodType(NonNullList.class));
@@ -109,11 +122,18 @@ public final class Cucumber {
             } catch (ReflectiveOperationException e) {
                 doesNotFit("mystical_enchanter", e);
             }
+            try {
+                count = MethodHandles.publicLookup().findVirtual(find("crafting.ingredient.SizedIngredient"), "count",
+                        MethodType.methodType(int.class));
+            } catch (ReflectiveOperationException e) {
+                doesNotFit("mystical_overlay", e);
+            }
             STACKS = stacks;
             LIST = list;
             CHANGED = changed;
             INSERT = insert;
             INGREDIENT = ingredient;
+            COUNT = count;
         }
 
         private static Class<?> find(String name) throws ClassNotFoundException {

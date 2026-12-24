@@ -65,7 +65,7 @@ public enum PackFix {
     MYSTICAL_AUGMENTS("mystical_augments", List.of("MysticalAugmentsMixin", "MysticalWornArmorMixin"), "mysticalagriculture"),
     /** Mystical Agriculture: machines that burn lava keep the empty bucket. */
     MYSTICAL_FUEL("mystical_fuel", "MysticalFuelMixin", "mysticalagriculture"),
-    /** Mystical Agriculture: the numbers of missing essences at the Awakening Altar are drawn without any opacity. */
+    /** Mystical Agriculture: the numbers of missing essences at the Awakening Altar are wrong and drawn without any opacity. */
     MYSTICAL_OVERLAY("mystical_overlay", "MysticalOverlayMixin", "mysticalagriculture");
 
     private final String id;
