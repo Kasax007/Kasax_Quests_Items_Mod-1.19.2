@@ -37,6 +37,8 @@ public enum PackFix {
     CHUNK_REFRESH_KICK("chunk_refresh_kick", "ChunkRefreshMixin"),
     /** Tech Reborn: every running machine walks through all recipes of the game in every tick (1 to 3 ms each in a big pack). */
     TECHREBORN_RECIPE_LOOKUP("techreborn_recipe_lookup", "RebornRecipeLookupMixin", "techreborn"),
+    /** Tech Reborn: a tank does not say that its level has changed, so the new level is not always saved. */
+    TECHREBORN_TANK_SAVED("techreborn_tank_saved", List.of("RebornTankMixin", "RebornTankBlocksMixin"), "techreborn"),
     /** QuarryPlus: a very large energy offer (Tech Reborn cables through a Tesseract) overflows and is answered with "-1 taken". */
     QUARRYPLUS_ENERGY_OVERFLOW("quarryplus_energy_overflow", "QuarryEnergyInsertMixin", "quarryplus"),
     /** PlayerAbilityLib (in Essential Commands): its check ends the flight that another mod (RFTools' flight field) allows. */

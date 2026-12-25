@@ -34,7 +34,8 @@ class PackFixesTest {
             + " \"cucumber_tool_order\": true, \"mystical_altars\": true, \"mystical_duplicates\": true,"
             + " \"mystical_claims\": true, \"mystical_enchanter\": true, \"cucumber_sync_rate\": true,"
             + " \"cucumber_big_slots\": true, \"cucumber_take_out\": true, \"cucumber_unknown_items\": true, \"mystical_soul_jars\": true,"
-            + " \"mystical_augments\": true, \"mystical_overlay\": true, \"mystical_fuel\": true, \"nameless_trinkets_server\": true}}";
+            + " \"mystical_augments\": true, \"mystical_overlay\": true, \"mystical_fuel\": true, \"nameless_trinkets_server\": true,"
+            + " \"techreborn_tank_saved\": true}}";
 
     @Test
     void everyFixIsOffUnlessThePackSwitchesItOn() {
@@ -145,6 +146,16 @@ class PackFixesTest {
         assertEquals(EnumSet.of(PackFix.TECHREBORN_RECIPE_LOOKUP),
                 PackFixes.active(EnumSet.of(PackFix.TECHREBORN_RECIPE_LOOKUP), Set.of("techreborn")::contains, file));
         assertTrue(PackFixes.active(EnumSet.of(PackFix.TECHREBORN_RECIPE_LOOKUP), Set.of("energizedpower")::contains, file).isEmpty());
+    }
+
+    @Test
+    void theTanksAreOnlyChangedWithTechReborn() {
+        Path file = Path.of("pack_options.json");
+        assertEquals(EnumSet.of(PackFix.TECHREBORN_TANK_SAVED),
+                PackFixes.active(EnumSet.of(PackFix.TECHREBORN_TANK_SAVED), Set.of("techreborn")::contains, file));
+        assertTrue(PackFixes.active(EnumSet.of(PackFix.TECHREBORN_TANK_SAVED), Set.of("tesseract")::contains, file).isEmpty());
+        assertEquals(PackFix.TECHREBORN_TANK_SAVED, PackFix.byMixin("net.kasax.questsicons.packfix.mixin.RebornTankMixin"));
+        assertEquals(PackFix.TECHREBORN_TANK_SAVED, PackFix.byMixin("net.kasax.questsicons.packfix.mixin.RebornTankBlocksMixin"));
     }
 
     @Test
