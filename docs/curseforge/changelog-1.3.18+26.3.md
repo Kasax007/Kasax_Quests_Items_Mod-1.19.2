@@ -6,3 +6,11 @@
   Tech Reborn. Worth having in every pack with that mod. Needed on the server only; players do not have to update.
 - What a pipe or a Tesseract put into a Tech Reborn tank was not always saved and could be missing after a restart. With the fix it is
   always saved, also in the machines of Tech Reborn that have a tank.
+
+### A recipe for the endless drawer
+
+- **For pack makers:** new section `"pack_recipes"` in `config/questsicons/pack_options.json`. The first recipe in it is
+  `"infinite_drawer_upgrade": true`: with Storage Drawers installed, players can craft the Creative Storage Upgrade, which takes the
+  limit off a drawer. A Nether Star in the middle, an Ender Chest on each side of it and a Storage Upgrade (VII) in each corner.
+- Off unless the pack switches it on. The file is read again on `/reload`. The recipe shows up in the recipe book and in JEI.
+- Needed on the server and in single player; nothing changes for packs without the section.
