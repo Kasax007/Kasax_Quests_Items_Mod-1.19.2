@@ -16,6 +16,7 @@
     "RftoolsBuilderClaimsMixin",
     "RftoolsShieldClaimsMixin",
     "RftoolsAbsorberClaimsMixin",
+    "McjtyItemViewsMixin",
     "ChunkRefreshMixin",
     "RebornRecipeLookupMixin",
     "RebornTankMixin",

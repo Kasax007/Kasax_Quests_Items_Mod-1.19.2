@@ -10,6 +10,7 @@ import net.kasax.questsicons.QuestsIcons;
 import net.kasax.questsicons.compat.UpgradedIronChests;
 import net.kasax.questsicons.item.ModItems;
 import net.kasax.questsicons.net.QuestNet;
+import net.kasax.questsicons.packfix.TickClock;
 import net.kasax.questsicons.packfix.VeinMinerKey;
 import net.kasax.questsicons.progress.QuestSavedData;
 import net.kasax.questsicons.progress.TeamData;
@@ -84,6 +85,7 @@ public final class QuestServer {
         ServerTickEvents.END_SERVER_TICK.register(s -> {
             if (instance != null) instance.tick();
             Presents.tick(s);
+            TickClock.tick();
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (instance != null && source.getEntity() instanceof ServerPlayer p) instance.onKill(p, entity);

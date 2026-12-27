@@ -7,6 +7,12 @@
 - What a pipe or a Tesseract put into a Tech Reborn tank was not always saved and could be missing after a restart. With the fix it is
   always saved, also in the machines of Tech Reborn that have a tank.
 
+### Pack fix: RFTools lists storages with less work
+
+- **For pack makers:** new switch `mcjtylib_item_views` in `"pack_fixes"` (`config/questsicons/pack_options.json`), only with McJtyLib,
+  the library of RFTools. Worth having in every pack with RFTools. Needed on the server only; players do not have to update.
+- RFTools goes through an inventory with less work and answers faster.
+
 ### A recipe for the endless drawer
 
 - **For pack makers:** new section `"pack_recipes"` in `config/questsicons/pack_options.json`. The first recipe in it is

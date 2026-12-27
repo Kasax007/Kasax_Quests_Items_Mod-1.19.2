@@ -35,7 +35,7 @@ class PackFixesTest {
             + " \"mystical_claims\": true, \"mystical_enchanter\": true, \"cucumber_sync_rate\": true,"
             + " \"cucumber_big_slots\": true, \"cucumber_take_out\": true, \"cucumber_unknown_items\": true, \"mystical_soul_jars\": true,"
             + " \"mystical_augments\": true, \"mystical_overlay\": true, \"mystical_fuel\": true, \"nameless_trinkets_server\": true,"
-            + " \"techreborn_tank_saved\": true}}";
+            + " \"techreborn_tank_saved\": true, \"mcjtylib_item_views\": true}}";
 
     @Test
     void everyFixIsOffUnlessThePackSwitchesItOn() {

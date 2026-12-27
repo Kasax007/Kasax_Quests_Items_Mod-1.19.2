@@ -33,6 +33,8 @@ public enum PackFix {
     /** RFTools: the Builder and the Shield Projector place blocks in other players' claims, the absorbers take blocks there. */
     RFTOOLS_CLAIMS("rftools_claims", List.of("RftoolsBuilderClaimsMixin", "RftoolsShieldClaimsMixin", "RftoolsAbsorberClaimsMixin"),
             "rftoolsbase"),
+    /** McJtyLib (RFTools): the list of an inventory's slots is made once for an action. */
+    MCJTYLIB_ITEM_VIEWS("mcjtylib_item_views", "McjtyItemViewsMixin", "mcjtylib"),
     /** Minecraft: sending a chunk again (a respawn near home) throws the player out when a mod looks around a jukebox in it. */
     CHUNK_REFRESH_KICK("chunk_refresh_kick", "ChunkRefreshMixin"),
     /** Tech Reborn: every running machine walks through all recipes of the game in every tick (1 to 3 ms each in a big pack). */
