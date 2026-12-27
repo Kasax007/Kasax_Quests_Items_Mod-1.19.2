@@ -1,0 +1,37 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "storagedrawers"
+      ]
+    },
+    {
+      "condition": "questsicons:pack_recipe",
+      "recipe": "infinite_drawer_upgrade"
+    },
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:item",
+      "values": [
+        "storagedrawers:netherite_storage_upgrade",
+        "storagedrawers:creative_storage_upgrade"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "U": "storagedrawers:netherite_storage_upgrade",
+    "E": "minecraft:ender_chest",
+    "N": "minecraft:nether_star"
+  },
+  "pattern": [
+    "UEU",
+    "ENE",
+    "UEU"
+  ],
+  "result": {
+    "id": "storagedrawers:creative_storage_upgrade"
+  }
+}

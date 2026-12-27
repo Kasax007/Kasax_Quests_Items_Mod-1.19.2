@@ -7,6 +7,7 @@ import net.kasax.questsicons.compat.UpgradedIronChests;
 import net.kasax.questsicons.item.ModItemGroup;
 import net.kasax.questsicons.item.ModItems;
 import net.kasax.questsicons.net.QuestNet;
+import net.kasax.questsicons.server.PackRecipes;
 import net.kasax.questsicons.server.QuestCommands;
 import net.kasax.questsicons.server.QuestServer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -38,6 +39,7 @@ public class QuestsIcons implements ModInitializer {
         });
         QuestNet.register();
         UpgradedIronChests.init();
+        PackRecipes.init();
         QuestServer.init();
         QuestCommands.init();
     }
