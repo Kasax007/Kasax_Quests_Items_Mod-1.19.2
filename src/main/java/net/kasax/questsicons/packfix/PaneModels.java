@@ -9,6 +9,8 @@ import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher.MultiPartDefinition;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.dispatch.multipart.CombinedCondition;
+import net.minecraft.client.renderer.block.dispatch.multipart.KeyValueCondition;
 import net.minecraft.client.renderer.block.dispatch.multipart.Selector;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -58,7 +60,16 @@ public final class PaneModels {
     /** The parts of a diagonal pane, now with an idea of where they are. */
     public static MultiPartDefinition diagonal(MultiPartDefinition pane) {
         return new MultiPartDefinition(pane.selectors().stream()
-                .map(part -> new Selector(part.condition(), new UnbakedPart(part.variant()))).toList());
+                .map(part -> new Selector(part.condition(), new UnbakedPart(part.variant(), isSideWithoutArm(part)))).toList());
+    }
+
+    /**
+     * Whether a part is the side that a pane shows where it has no arm: it asks for this one arm only, and Diagonal Windows adds that the
+     * post must not be turned. The posts of railings and bars are no such sides, they are seen between their rods and stay whole.
+     */
+    static boolean isSideWithoutArm(Selector part) {
+        return part.condition().orElse(null) instanceof CombinedCondition both && both.operation() == CombinedCondition.Operation.AND
+                && both.terms().getFirst() instanceof KeyValueCondition arm && arm.tests().size() == 1;
     }
 
     /** The finished models of the game: a normal pane beside a diagonal one connects to it. */
@@ -72,7 +83,7 @@ public final class PaneModels {
         return all;
     }
 
-    private record UnbakedPart(BlockStateModel.Unbaked part) implements BlockStateModel.Unbaked {
+    private record UnbakedPart(BlockStateModel.Unbaked part, boolean isSideWithoutArm) implements BlockStateModel.Unbaked {
         @Override
         public void resolveDependencies(Resolver resolver) {
             part.resolveDependencies(resolver);
@@ -81,10 +92,10 @@ public final class PaneModels {
         @Override
         public BlockStateModel bake(ModelBaker baker) {
             BlockStateModel plain = part.bake(baker);
-            if (!(part instanceof Turned turned)) return new Part(plain, plain, View.STRAIGHT, 1, 1);
+            if (!(part instanceof Turned turned)) return new Part(plain, plain, View.STRAIGHT, 1, 1, isSideWithoutArm);
             boolean alongX = turned.questsicons$stretched().getAxis() == Direction.Axis.X;
             return new Part(plain, turned.questsicons$unturned().bake(baker), View.TURNED,
-                    alongX ? DiagonalPanes.STRETCH : 1, alongX ? 1 : DiagonalPanes.STRETCH);
+                    alongX ? DiagonalPanes.STRETCH : 1, alongX ? 1 : DiagonalPanes.STRETCH, false);
         }
     }
 
@@ -92,7 +103,8 @@ public final class PaneModels {
      * A part of a diagonal pane. Without a place in the world it is the plain one, as before; in the world the part of the normal
      * pane is asked what it looks like there, and turned afterwards.
      */
-    private record Part(BlockStateModel plain, BlockStateModel normal, View view, float stretchX, float stretchZ) implements BlockStateModel {
+    private record Part(BlockStateModel plain, BlockStateModel normal, View view, float stretchX, float stretchZ,
+                        boolean isSideWithoutArm) implements BlockStateModel {
         @Override
         public void collectParts(RandomSource random, List<BlockStateModelPart> output) {
             plain.collectParts(random, output);
@@ -126,9 +138,9 @@ public final class PaneModels {
             boolean edges = above != null || below != null;
             // the turned arms, where the post in the middle is not turned with them
             BlockState arms = DiagonalPanes.isPostTurned(state) ? null : View.TURNED.seen(state);
-            Predicate<Direction> isTurnedArm = side -> arms.getValue(DiagonalPanes.side(side));
+            Predicate<Direction> isTurnedArm = side -> arms.getValueOrElse(DiagonalPanes.side(side), false);
             // the one pushed last is asked first: it still sees the part as it stands in the normal pane
-            boolean change = turned || arms != null;
+            boolean change = turned || isSideWithoutArm && arms != null;
             if (change) emitter.pushTransform(quad -> turned ? turn(quad, arms == null ? null : isTurnedArm) : trimPost(quad, isTurnedArm));
             if (edges) emitter.pushTransform(quad -> !isEdgeBetween(quad, above, below));
             try {
@@ -160,7 +172,7 @@ public final class PaneModels {
 
     /**
      * The sides of a turned arm go on until they meet the post, or the side of another turned arm. Without this they end a little before
-     * it, and coloured glass has a light stripe there. The top and the bottom stay as they are, they would lie in those of the post.
+     * it, and coloured glass has a light stripe there. The top and the bottom stay as Diagonal Windows has them.
      *
      * @param arms which turned arms the pane has, by the names of the normal pane
      */
@@ -212,7 +224,7 @@ public final class PaneModels {
         if (next && before || Math.min(Math.min(at[0], at[1]), Math.min(at[2], at[3])) > end - 1.0E-4F) return false;
         for (int i = 0; i < 4; i++) {
             if (at[i] <= end) continue;
-            int along = Math.abs(quad.y((i + 1) & 3) - quad.y(i)) < 1.0E-4F ? (i + 1) & 3 : (i + 3) & 3;
+            int along = at[(i + 1) & 3] < at[(i + 3) & 3] ? (i + 1) & 3 : (i + 3) & 3;
             float part = (at[i] - end) / (at[i] - at[along]);
             quad.uv(i, quad.u(i) + (quad.u(along) - quad.u(i)) * part, quad.v(i) + (quad.v(along) - quad.v(i)) * part);
             float cut = 0.5F + end * toArm;

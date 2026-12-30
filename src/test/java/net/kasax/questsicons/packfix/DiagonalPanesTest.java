@@ -2,6 +2,7 @@ package net.kasax.questsicons.packfix;
 
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.MutableQuadView;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadTransform;
 import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadView;
 import net.kasax.questsicons.packfix.DiagonalPanes.View;
 import net.minecraft.SharedConstants;
@@ -9,6 +10,9 @@ import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher.MultiPartDefinition;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.dispatch.multipart.CombinedCondition;
+import net.minecraft.client.renderer.block.dispatch.multipart.Condition;
+import net.minecraft.client.renderer.block.dispatch.multipart.KeyValueCondition;
 import net.minecraft.client.renderer.block.dispatch.multipart.Selector;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -25,6 +29,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -33,6 +38,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -308,23 +314,95 @@ class DiagonalPanesTest {
     }
 
     @Test
+    void aPieceOfASideWithoutAnyHeightIsTrimmedToo() {
+        for (Direction face : Direction.Plane.HORIZONTAL) {
+            for (int first = 0; first < 4; first++) {
+                Corners side = side(face, face.getClockWise(), -1 / 16F, 1 / 16F);
+                float[][] at = Arrays.stream(side.at).map(float[]::clone).toArray(float[][]::new);
+                for (int i = 0; i < 4; i++) side.set(i, at[(i + first) & 3][0], 0.5F, at[(i + first) & 3][2], at[(i + first) & 3][3], 8);
+                assertTrue(PaneModels.trimPost(side.quad(), face::equals));
+                for (float[] corner : side.at) {
+                    float to = (corner[0] - 0.5F) * face.getClockWise().getStepX() + (corner[2] - 0.5F) * face.getClockWise().getStepZ();
+                    assertTrue(Math.abs(to + 1 / 16F) < 1.0E-6F || Math.abs(to - (1 - DiagonalPanes.STRETCH) / 16F) < 1.0E-6F, face + " " + to);
+                    assertEquals(8 + 16 * to, corner[3], 1.0E-4F, "the picture is not squeezed");
+                }
+            }
+        }
+    }
+
+    /**
+     * The post in the middle, beside a turned arm: a glass pane shows only what lies outside of the arm, but between the rods of a railing
+     * one sees all of it. The conditions are the ones Diagonal Windows makes out of those of a pane, of bars and of a railing.
+     */
+    @Test
+    void onlyThePostOfGlassIsTrimmed() {
+        Condition notTurned = new CombinedCondition(CombinedCondition.Operation.OR, List.of(arms("false", "north_east", "south_west")));
+        assertArrayEquals(new float[]{-1 / 16F, (1 - DiagonalPanes.STRETCH) / 16F}, drawnSide(both(arms("false", "north"), notTurned)), 1.0E-6F,
+                "a glass pane without an arm to the north");
+        float[] whole = {-1 / 16F, 1 / 16F};
+        assertArrayEquals(whole, drawnSide(null), "the post of a railing");
+        assertArrayEquals(whole, drawnSide(notTurned), "the same after Diagonal Windows");
+        assertArrayEquals(whole, drawnSide(both(arms("false", "north", "east", "south", "west"), notTurned)), "the post of bars without arms");
+        assertArrayEquals(whole, drawnSide(arms("true", "north", "east", "south", "west")), "the end of a single arm of bars");
+        assertArrayEquals(whole, drawnSide(arms("true", "north")), "an arm");
+        assertArrayEquals(whole, drawnSide(both(arms("false", "north"), notTurned), Blocks.STONE.defaultBlockState()), "the model drawn for another block");
+    }
+
+    /** Where the north side of a post begins and ends when a part with this condition draws it, with a turned arm called north. */
+    private static float[] drawnSide(Condition condition) {
+        // a normal pane is seen as it is, so its arm to the north stands for the turned one here
+        return drawnSide(condition, Blocks.GLASS_PANE.defaultBlockState().setValue(BlockStateProperties.NORTH, true));
+    }
+
+    private static float[] drawnSide(Condition condition, BlockState state) {
+        Corners side = side(Direction.NORTH, Direction.EAST, -1 / 16F, 1 / 16F);
+        ArrayDeque<QuadTransform> transforms = new ArrayDeque<>();
+        QuadEmitter emitter = (QuadEmitter) Proxy.newProxyInstance(QuadEmitter.class.getClassLoader(), new Class<?>[]{QuadEmitter.class}, (self, method, args) -> {
+            switch (method.getName()) {
+                case "pushTransform" -> transforms.push((QuadTransform) args[0]);
+                case "popTransform" -> transforms.pop();
+                default -> throw new UnsupportedOperationException(method.getName());
+            }
+            return null;
+        });
+        BlockAndTintGetter world = (BlockAndTintGetter) Proxy.newProxyInstance(BlockAndTintGetter.class.getClassLoader(), new Class<?>[]{BlockAndTintGetter.class},
+                (self, method, args) -> {
+                    throw new UnsupportedOperationException(method.getName());
+                });
+        BlockStateModel.Unbaked post = new DrawnPart(() -> transforms.forEach(transform -> assertTrue(transform.transform(side.quad()))));
+        MultiPartDefinition pane = PaneModels.diagonal(new MultiPartDefinition(List.of(new Selector(Optional.ofNullable(condition), post))));
+        pane.selectors().getFirst().variant().bake(null).emitQuads(emitter, world, BlockPos.ZERO, state, RandomSource.create(1), face -> false);
+        assertTrue(transforms.isEmpty(), "every change is taken back");
+        return side.fromMiddle(Direction.EAST);
+    }
+
+    private static Condition both(Condition one, Condition other) {
+        return new CombinedCondition(CombinedCondition.Operation.AND, List.of(one, other));
+    }
+
+    private static Condition arms(String value, String... names) {
+        KeyValueCondition.Terms is = new KeyValueCondition.Terms(List.of(new KeyValueCondition.Term(value, false)));
+        return new KeyValueCondition(Arrays.stream(names).collect(Collectors.toMap(name -> name, name -> is)));
+    }
+
+    @Test
     void aPaneWithoutAWorldAroundItIsDrawnAsBefore() {
         assertFalse(DiagonalPanes.isBesideDiagonal(null, BlockPos.ZERO));
         assertFalse(DiagonalPanes.isBesideDiagonal(EmptyBlockGetter.INSTANCE, null));
         assertFalse(DiagonalPanes.isBesideDiagonal(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
         List<String> drawn = new ArrayList<>();
-        MultiPartDefinition pane = PaneModels.diagonal(new MultiPartDefinition(List.of(new Selector(Optional.empty(), new TurnedPart(drawn)))));
+        MultiPartDefinition pane = PaneModels.diagonal(new MultiPartDefinition(List.of(new Selector(Optional.empty(), new TurnedPart(new DrawnPart(() -> drawn.add("turned")))))));
         BlockStateModel part = pane.selectors().getFirst().variant().bake(null);
         part.emitQuads(null, null, null, Blocks.GLASS_PANE.defaultBlockState(), RandomSource.create(1), side -> false);
         part.emitQuads(null, null, BlockPos.ZERO, Blocks.GLASS_PANE.defaultBlockState(), RandomSource.create(1), side -> false);
         assertEquals(List.of("turned", "turned"), drawn);
     }
 
-    /** A part that Diagonal Windows has turned; it only writes down that it was drawn. */
-    private record TurnedPart(List<String> drawn) implements BlockStateModel.Unbaked, PaneModels.Turned {
+    /** A part that Diagonal Windows has turned. */
+    private record TurnedPart(BlockStateModel.Unbaked part) implements BlockStateModel.Unbaked, PaneModels.Turned {
         @Override
         public BlockStateModel.Unbaked questsicons$unturned() {
-            return this;
+            return part;
         }
 
         @Override
@@ -338,27 +416,39 @@ class DiagonalPanesTest {
 
         @Override
         public BlockStateModel bake(ModelBaker baker) {
-            return new BlockStateModel() {
-                @Override
-                public void collectParts(RandomSource random, List<BlockStateModelPart> output) {
-                }
+            return part.bake(baker);
+        }
+    }
 
-                @Override
-                public Material.Baked particleMaterial() {
-                    return null;
-                }
+    /** A part that only does this when it is drawn. */
+    private record DrawnPart(Runnable drawn) implements BlockStateModel.Unbaked, BlockStateModel {
+        @Override
+        public void resolveDependencies(Resolver resolver) {
+        }
 
-                @Override
-                public int materialFlags() {
-                    return 0;
-                }
+        @Override
+        public BlockStateModel bake(ModelBaker baker) {
+            return this;
+        }
 
-                @Override
-                public void emitQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
-                                      Predicate<Direction> cullTest) {
-                    drawn.add("turned");
-                }
-            };
+        @Override
+        public void collectParts(RandomSource random, List<BlockStateModelPart> output) {
+        }
+
+        @Override
+        public Material.Baked particleMaterial() {
+            return null;
+        }
+
+        @Override
+        public int materialFlags() {
+            return 0;
+        }
+
+        @Override
+        public void emitQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
+                              Predicate<Direction> cullTest) {
+            drawn.run();
         }
     }
 

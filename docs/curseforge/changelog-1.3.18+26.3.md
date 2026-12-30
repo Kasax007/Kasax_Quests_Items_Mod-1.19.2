@@ -8,9 +8,8 @@
 - Clear, borderless and scratched connected glass panes, plain or coloured, showed a frame around every single block as soon as a wall
   ran diagonally, and the straight panes next to it lost their connection too. Now a diagonal wall looks like a straight one: one sheet
   of glass with a border around the outside, also across the corner from straight to diagonal.
-- Coloured panes are equally clear everywhere now: no light or dark stripes any more where a diagonal wall begins, ends or meets
-  another one.
-- Plain glass panes and iron bars keep their look. Both diagonal directions are equally bright now, in every kind of pane.
+- Coloured panes look as even at diagonal corners and crossings as at straight ones: the light and dark stripes there are gone.
+- Plain glass panes, bars and railings keep their look. Both diagonal directions are equally bright now, in every kind of pane.
 
 ### Pack fix: Tech Reborn tanks keep their level
 
