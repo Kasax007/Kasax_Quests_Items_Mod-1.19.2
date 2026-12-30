@@ -1,5 +1,17 @@
 ## Quest Icons 1.3.18 (Minecraft 26.3)
 
+### Pack fix: diagonal glass panes connect
+
+- **For pack makers:** new switch `diagonal_panes` in `"pack_fixes"` (`config/questsicons/pack_options.json`), only with Diagonal
+  Windows. Worth having in every pack that has Diagonal Windows and a mod with connected glass, such as Connected Glass with Fusion.
+  Needed on the client only; a server does not have to update.
+- Clear, borderless and scratched connected glass panes, plain or coloured, showed a frame around every single block as soon as a wall
+  ran diagonally, and the straight panes next to it lost their connection too. Now a diagonal wall looks like a straight one: one sheet
+  of glass with a border around the outside, also across the corner from straight to diagonal.
+- Coloured panes are equally clear everywhere now: no light or dark stripes any more where a diagonal wall begins, ends or meets
+  another one.
+- Plain glass panes and iron bars keep their look. Both diagonal directions are equally bright now, in every kind of pane.
+
 ### Pack fix: Tech Reborn tanks keep their level
 
 - **For pack makers:** new switch `techreborn_tank_saved` in `"pack_fixes"` (`config/questsicons/pack_options.json`), only with

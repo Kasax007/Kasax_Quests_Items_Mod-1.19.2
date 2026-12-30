@@ -53,7 +53,10 @@
     "LanguageFileGuardMixin",
     "MissingNamesMixin",
     "MysticalOverlayMixin",
-    "MysticalGhostsMixin"
+    "MysticalGhostsMixin",
+    "DiagonalPanePartsMixin",
+    "DiagonalPaneTurnedMixin",
+    "DiagonalPaneNeighborsMixin"
   ],
   "server": [
     "NamelessLunarCrestMixin"
